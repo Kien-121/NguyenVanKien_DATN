@@ -76,6 +76,12 @@
             <artifactId>minio</artifactId>
             <version>8.5.12</version>
         </dependency>
+        <!-- 8. Apache PDFBox (Trích xuất văn bản từ file PDF cho AI) -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>2.0.30</version>
+        </dependency>
 	</dependencies>
 
 

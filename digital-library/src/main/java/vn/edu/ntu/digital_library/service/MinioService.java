@@ -1,5 +1,6 @@
 package vn.edu.ntu.digital_library.service;
 
+import io.minio.GetObjectArgs;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
@@ -77,6 +78,19 @@ public class MinioService {
             );
         } catch (Exception e) {
             throw new RuntimeException("Không thể xóa file trên MinIO: " + e.getMessage(), e);
+        }
+    }
+    // 4. Hàm tải luồng dữ liệu (InputStream) từ MinIO để bóc tách chữ cho AI
+    public InputStream downloadFile(String objectName) {
+        try {
+            return minioClient.getObject(
+                    io.minio.GetObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(objectName)
+                            .build()
+            );
+        } catch (Exception e) {
+            throw new RuntimeException("Không thể đọc file từ MinIO: " + e.getMessage(), e);
         }
     }
 }
