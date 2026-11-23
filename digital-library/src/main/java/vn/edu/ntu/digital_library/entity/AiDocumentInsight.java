@@ -17,10 +17,10 @@ public class AiDocumentInsight {
     @JoinColumn(name = "document_id", nullable = false, unique = true)
     private Document document;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "summary", columnDefinition = "TEXT")
     private String summary;
 
-    @Column(name = "extracted_keywords")
+    @Column(name = "extracted_keywords", columnDefinition = "TEXT")
     private String extractedKeywords;
 
     @UpdateTimestamp

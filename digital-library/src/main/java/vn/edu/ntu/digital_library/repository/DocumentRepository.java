@@ -24,4 +24,16 @@ public interface DocumentRepository extends JpaRepository<Document, Long> {
 
     // Lấy Top 5 tài liệu đọc nhiều nhất cho trang chủ / Dashboard
     List<Document> findTop5ByOrderByViewCountDesc();
+    @Query("SELECT d FROM Document d WHERE " +
+            "(:categoryId IS NULL OR d.category.id = :categoryId) AND " +
+            "(:accessType IS NULL OR :accessType = '' OR d.accessType = :accessType) AND " +
+            "(:keyword IS NULL OR :keyword = '' OR " +
+            "LOWER(d.title) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+            "LOWER(d.author) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+            "ORDER BY d.createdAt DESC")
+    List<Document> searchDocuments(
+            @Param("keyword") String keyword,
+            @Param("categoryId") Integer categoryId,
+            @Param("accessType") String accessType
+    );
 }

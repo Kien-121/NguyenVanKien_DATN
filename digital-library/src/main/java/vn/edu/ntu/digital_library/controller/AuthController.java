@@ -1,5 +1,6 @@
 package vn.edu.ntu.digital_library.controller;
 
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,20 +13,47 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
+@CrossOrigin(origins = "*")
 @RequiredArgsConstructor
 public class AuthController {
 
     private final UserRepository userRepository;
 
+    // Tự động tạo sẵn 4 tài khoản mẫu đại diện cho 4 Role để demo đồ án
+    @PostConstruct
+    public void initDefaultUsers() {
+        createSampleUserIfNotExist("SV2026001", "Nguyễn Văn Kiên", "kiennv@ntu.edu.vn", "123456", "STUDENT");
+        createSampleUserIfNotExist("GV2026001", "TS. Trần Văn Giảng", "giangtv@ntu.edu.vn", "123456", "LECTURER");
+        createSampleUserIfNotExist("TT2026001", "Lê Thị Thủ Thư", "thuthu@ntu.edu.vn", "123456", "LIBRARIAN");
+        createSampleUserIfNotExist("AD2026001", "Quản Trị Hệ Thống", "admin@ntu.edu.vn", "123456", "ADMIN");
+    }
+
+    private void createSampleUserIfNotExist(String code, String name, String email, String pass, String role) {
+        if (!userRepository.existsByUserCode(code)) {
+            userRepository.save(User.builder()
+                    .userCode(code)
+                    .fullName(name)
+                    .email(email)
+                    .passwordHash(pass)
+                    .role(role)
+                    .status("ACTIVE")
+                    .build());
+        }
+    }
+
     // 1. API Đăng nhập bằng Mã SV/GV (userCode) hoặc Email
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> credentials) {
-        String username = credentials.get("username"); // Có thể nhập SV2026001 hoặc email
+        String username = credentials.get("username");
         String password = credentials.get("password");
 
-        Optional<User> userOpt = userRepository.findByUserCode(username);
+        if (username == null || password == null) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Vui lòng nhập đầy đủ thông tin!"));
+        }
+
+        Optional<User> userOpt = userRepository.findByUserCode(username.trim());
         if (userOpt.isEmpty()) {
-            userOpt = userRepository.findByEmail(username);
+            userOpt = userRepository.findByEmail(username.trim());
         }
 
         if (userOpt.isEmpty() || !userOpt.get().getPasswordHash().equals(password)) {
@@ -45,27 +73,25 @@ public class AuthController {
                 "userCode", user.getUserCode(),
                 "fullName", user.getFullName(),
                 "email", user.getEmail(),
-                "role", user.getRole()
+                "role", user.getRole(),
+                "status", user.getStatus()
         ));
     }
 
-    // 2. API Tạo tài khoản mới (Dành cho Admin / Đăng ký)
-    @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody User newUser) {
-        if (userRepository.existsByUserCode(newUser.getUserCode())) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", "Mã người dùng đã tồn tại!"));
-        }
-        if (newUser.getRole() == null) newUser.setRole("STUDENT");
-        if (newUser.getStatus() == null) newUser.setStatus("ACTIVE");
-
-        User saved = userRepository.save(newUser);
-        return ResponseEntity.ok(saved);
-    }
-
-    // 3. API Lấy danh sách toàn bộ người dùng (Cho trang Admin)
+    // 2. API Lấy danh sách toàn bộ người dùng (Dành cho Admin)
     @GetMapping("/users")
     public List<User> getAllUsers() {
         return userRepository.findAll();
+    }
+
+    // 3. API Khóa / Mở khóa tài khoản người dùng (Dành cho Admin)
+    @PutMapping("/users/{id}/toggle-status")
+    public ResponseEntity<?> toggleUserStatus(@PathVariable Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy người dùng ID: " + id));
+        String newStatus = "ACTIVE".equalsIgnoreCase(user.getStatus()) ? "LOCKED" : "ACTIVE";
+        user.setStatus(newStatus);
+        userRepository.save(user);
+        return ResponseEntity.ok(user);
     }
 }

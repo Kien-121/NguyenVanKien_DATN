@@ -1,6 +1,8 @@
 package vn.edu.ntu.digital_library.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +17,9 @@ import vn.edu.ntu.digital_library.service.GeminiAiService;
 import vn.edu.ntu.digital_library.service.MinioService;
 import vn.edu.ntu.digital_library.service.ReadingSessionService;
 
+import java.io.InputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,6 +53,8 @@ public class DocumentController {
             @RequestParam(value = "publisher", required = false) String publisher,
             @RequestParam(value = "publishYear", required = false) Integer publishYear,
             @RequestParam("categoryId") Integer categoryId,
+            @RequestParam(value = "accessType", defaultValue = "DRM_RESTRICTED") String accessType,
+            @RequestParam(value = "licenseType", defaultValue = "Bản quyền nội bộ NTU") String licenseType,
             @RequestParam("file") MultipartFile file
     ) {
         Category category = categoryRepository.findById(categoryId)
@@ -62,6 +69,8 @@ public class DocumentController {
                 .publishYear(publishYear)
                 .category(category)
                 .viewCount(0)
+                .accessType(accessType)
+                .licenseType(licenseType)
                 .build();
         Document savedDoc = documentRepository.save(document);
 
@@ -127,13 +136,24 @@ public class DocumentController {
 
         return ResponseEntity.ok(response);
     }
-    // 6. API Tìm kiếm và lọc sách theo chuyên ngành
+
+    // 6. API Tìm kiếm và lọc sách theo chuyên ngành & quyền truy cập (DRM / Mở)
     @GetMapping("/search")
     public List<Document> searchDocuments(
             @RequestParam(value = "keyword", required = false) String keyword,
-            @RequestParam(value = "categoryId", required = false) Integer categoryId
+            @RequestParam(value = "categoryId", required = false) Integer categoryId,
+            @RequestParam(value = "accessType", required = false) String accessType
     ) {
-        return documentRepository.searchDocuments(keyword, categoryId);
+        if ((keyword == null || keyword.trim().isEmpty())
+                && categoryId == null
+                && (accessType == null || accessType.trim().isEmpty())) {
+            return documentRepository.findAll();
+        }
+        return documentRepository.searchDocuments(
+                (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null,
+                categoryId,
+                (accessType != null && !accessType.trim().isEmpty()) ? accessType.trim() : null
+        );
     }
 
     // 7. API Xem chi tiết 1 cuốn sách (kèm bản tóm tắt AI nếu có)
@@ -163,5 +183,62 @@ public class DocumentController {
         documentRepository.deleteById(id);
 
         return ResponseEntity.ok(Map.of("message", "Đã xóa tài liệu ID " + id + " thành công!"));
+    }
+
+    // 9. API Hỏi - Đáp trực tiếp với nội dung tài liệu PDF bằng Gemini AI
+    @PostMapping("/{id}/ask-ai")
+    public ResponseEntity<?> askAiAboutDocument(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> payload
+    ) {
+        String question = payload.get("question");
+        if (question == null || question.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Vui lòng nhập câu hỏi!"));
+        }
+
+        String answer = geminiAiService.askQuestionOnDocument(id, question.trim());
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("documentId", id);
+        response.put("question", question);
+        response.put("answer", answer);
+        return ResponseEntity.ok(response);
+    }
+
+    // 10. API Tải xuống PDF trực tiếp (Chỉ áp dụng cho Tài liệu Mở - OPEN_ACCESS)
+    @GetMapping("/{id}/download")
+    public ResponseEntity<?> downloadOpenDocument(@PathVariable Long id) {
+        Document doc = documentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy tài liệu ID: " + id));
+
+        if (!"OPEN_ACCESS".equalsIgnoreCase(doc.getAccessType())) {
+            return ResponseEntity.status(403).body(
+                    Map.of("message", "Tài liệu này thuộc diện bản quyền DRM, không được phép tải xuống!")
+            );
+        }
+
+        List<DocumentFile> files = documentFileRepository.findByDocumentId(id);
+        if (files.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        DocumentFile docFile = files.get(0);
+        InputStream is = minioService.downloadFile(docFile.getMinioObjectName());
+        String encodedFileName = URLEncoder.encode(docFile.getFileName(), StandardCharsets.UTF_8)
+                .replace("+", "%20");
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedFileName)
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(new InputStreamResource(is));
+    }
+    // 11. API Thủ thư AI tư vấn & tìm kiếm tài liệu toàn thư viện
+    @PostMapping("/library-chat")
+    public ResponseEntity<?> chatWithLibrary(@RequestBody Map<String, String> payload) {
+        String message = payload.get("message");
+        if (message == null || message.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Vui lòng nhập nội dung cần hỏi!"));
+        }
+        return ResponseEntity.ok(geminiAiService.chatWithLibraryAssistant(message.trim()));
     }
 }

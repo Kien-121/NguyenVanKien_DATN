@@ -1,111 +1,173 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+    --ntu-navy: #0f294a;
+    --ntu-navy-light: #1a3d6d;
+    --ntu-gold: #f59e0b;
+    --ntu-bg: #f4f6f9;
+    --ntu-card-shadow: 0 4px 20px rgba(15, 41, 74, 0.06);
+    --ntu-card-hover: 0 12px 28px rgba(15, 41, 74, 0.14);
 }
 
 body {
-  margin: 0;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--ntu-bg);
+    color: #1e293b;
+    margin: 0;
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+/* Header & Navbar */
+.ntu-navbar {
+    background: linear-gradient(90deg, #0b1f3a 0%, #163763 100%);
+    border-bottom: 3px solid var(--ntu-gold);
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+/* Hero Banner Tìm kiếm */
+.ntu-hero {
+    background: linear-gradient(135deg, rgba(15, 41, 74, 0.96) 0%, rgba(26, 61, 109, 0.92) 100%),
+                radial-gradient(circle at top right, rgba(245, 158, 11, 0.2), transparent 50%);
+    color: #ffffff;
+    padding: 3rem 0 3.5rem;
+    position: relative;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
+.ntu-search-box {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 8px;
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.22);
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+.ntu-search-box .form-control:focus {
+    box-shadow: none;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* Thẻ thống kê nổi */
+.ntu-stat-card {
+    background: #ffffff;
+    border: none;
+    border-radius: 14px;
+    box-shadow: var(--ntu-card-shadow);
+    transition: transform 0.2s ease;
+}
+.ntu-stat-card:hover {
+    transform: translateY(-3px);
+}
+
+/* Thẻ Sách (Book Card) */
+.book-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #ffffff;
+    transition: all 0.25s ease;
+    box-shadow: var(--ntu-card-shadow);
+}
+
+.book-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--ntu-card-hover);
+    border-color: #cbd5e1;
+}
+
+/* Bìa sách giả lập chuyên nghiệp */
+.book-cover {
+    height: 155px;
+    padding: 18px;
+    color: #ffffff;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+.book-cover::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    background: rgba(0, 0, 0, 0.22);
+}
+
+.book-cover::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    bottom: -30px;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.book-cover-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    z-index: 2;
+}
+
+/* Bộ lọc Sidebar */
+.filter-sidebar {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: var(--ntu-card-shadow);
+}
+
+.filter-item {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #334155;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    transition: all 0.15s ease;
+}
+
+.filter-item:hover {
+    background: #f1f5f9;
+    color: var(--ntu-navy);
+}
+
+.filter-item.active {
+    background: #e0ecff;
+    color: #0d47a1;
+    font-weight: 700;
+}
+
+/* Giao diện Đăng nhập Split-Screen */
+.login-left-panel {
+    background: linear-gradient(145deg, #0b1f3a 0%, #1a3d6d 65%, #1e4e8c 100%);
+    color: #ffffff;
+}
+
+/* Không gian Phòng đọc Reading Studio */
+.reading-studio-bar {
+    background: #0f172a;
+    color: #f8fafc;
+    border-bottom: 1px solid #334155;
+}
+
+/* Thanh cuộn tinh tế */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
 }
