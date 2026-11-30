@@ -77,6 +77,50 @@ public class AuthController {
                 "status", user.getStatus()
         ));
     }
+    // 1b. API Đăng ký tài khoản mới (Mặc định STUDENT hoặc LECTURER)
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody Map<String, String> payload) {
+        String userCode = payload.get("userCode") != null ? payload.get("userCode").trim().toUpperCase() : "";
+        String fullName = payload.get("fullName") != null ? payload.get("fullName").trim() : "";
+        String email = payload.get("email") != null ? payload.get("email").trim().toLowerCase() : "";
+        String password = payload.get("password") != null ? payload.get("password") : "";
+        String requestedRole = payload.get("role") != null ? payload.get("role").trim().toUpperCase() : "STUDENT";
+
+        if (userCode.isEmpty() || fullName.isEmpty() || email.isEmpty() || password.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Vui lòng điền đầy đủ thông tin bắt buộc!"));
+        }
+        if (password.length() < 6) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Mật khẩu phải có ít nhất 6 ký tự!"));
+        }
+        if (userRepository.existsByUserCode(userCode)) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Mã sinh viên/giảng viên này đã tồn tại!"));
+        }
+        if (userRepository.findByEmail(email).isPresent()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Email này đã được đăng ký tài khoản!"));
+        }
+
+        // Chỉ cho phép tự đăng ký vai trò Sinh viên hoặc Giảng viên để đảm bảo an toàn phân quyền
+        String safeRole = "LECTURER".equals(requestedRole) ? "LECTURER" : "STUDENT";
+
+        User newUser = User.builder()
+                .userCode(userCode)
+                .fullName(fullName)
+                .email(email)
+                .passwordHash(password)
+                .role(safeRole)
+                .status("ACTIVE")
+                .build();
+
+        User saved = userRepository.save(newUser);
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Đăng ký tài khoản thành công! Bạn có thể đăng nhập ngay.",
+                "id", saved.getId(),
+                "userCode", saved.getUserCode(),
+                "fullName", saved.getFullName(),
+                "role", saved.getRole()
+        ));
+    }
 
     // 2. API Lấy danh sách toàn bộ người dùng (Dành cho Admin)
     @GetMapping("/users")

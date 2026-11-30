@@ -27,6 +27,16 @@ export default function App() {
     const [loginForm, setLoginForm] = useState({ username: '', password: '' });
     const [loginError, setLoginError] = useState('');
     const [loginLoading, setLoginLoading] = useState(false);
+    const [authMode, setAuthMode] = useState('LOGIN'); // 'LOGIN' | 'REGISTER'
+    const [registerForm, setRegisterForm] = useState({
+        userCode: '',
+        fullName: '',
+        email: '',
+        password: '',
+        confirmPassword: '',
+        role: 'STUDENT'
+    });
+    const [authSuccess, setAuthSuccess] = useState('');
 
     // State Điều hướng & Giao diện
     const [activeTab, setActiveTab] = useState('LIBRARY'); // 'LIBRARY' | 'OER' | 'USERS'
@@ -182,6 +192,46 @@ export default function App() {
             localStorage.setItem('ntu_user', JSON.stringify(res.data));
         } catch (err) {
             setLoginError(err.response?.data?.message || 'Không thể kết nối tới máy chủ xác thực!');
+        } finally {
+            setLoginLoading(false);
+        }
+    };
+    const handleRegister = async (e) => {
+        e.preventDefault();
+        setLoginError('');
+        setAuthSuccess('');
+
+        if (registerForm.password !== registerForm.confirmPassword) {
+            setLoginError('Mật khẩu xác nhận không khớp!');
+            return;
+        }
+        if (registerForm.password.length < 6) {
+            setLoginError('Mật khẩu phải có ít nhất 6 ký tự!');
+            return;
+        }
+
+        setLoginLoading(true);
+        try {
+            const res = await libraryApi.register({
+                userCode: registerForm.userCode,
+                fullName: registerForm.fullName,
+                email: registerForm.email,
+                password: registerForm.password,
+                role: registerForm.role
+            });
+            setAuthSuccess(res.data.message || 'Đăng ký thành công! Vui lòng đăng nhập.');
+            setLoginForm({ username: registerForm.userCode.trim().toUpperCase(), password: '' });
+            setRegisterForm({
+                userCode: '',
+                fullName: '',
+                email: '',
+                password: '',
+                confirmPassword: '',
+                role: 'STUDENT'
+            });
+            setAuthMode('LOGIN');
+        } catch (err) {
+            setLoginError(err.response?.data?.message || 'Đăng ký thất bại, vui lòng thử lại!');
         } finally {
             setLoginLoading(false);
         }
@@ -383,73 +433,193 @@ export default function App() {
                     </div>
                 </div>
 
-                {/* Cột phải: Form Đăng nhập */}
+                {/* Cột phải: Form Đăng nhập & Đăng ký */}
                 <div className="col-12 col-lg-6 d-flex align-items-center justify-content-center bg-white p-4 p-md-5">
-                    <div style={{ maxWidth: '430px', width: '100%' }}>
-                        <div className="mb-4">
-                            <h3 className="fw-bold text-dark mb-1">Đăng nhập Cổng Thư viện</h3>
-                            <p className="text-muted small">Sử dụng Mã sinh viên / Mã giảng viên hoặc Email trường cấp.</p>
+                    <div style={{ maxWidth: '440px', width: '100%' }}>
+                        {/* Thanh chuyển Tab Đăng nhập / Đăng ký */}
+                        <div className="d-flex bg-light p-1 rounded-3 mb-4 border">
+                            <button
+                                type="button"
+                                className={`btn btn-sm flex-grow-1 fw-bold py-2 rounded-2 ${
+                                    authMode === 'LOGIN' ? 'text-white shadow-sm' : 'text-secondary'
+                                }`}
+                                style={authMode === 'LOGIN' ? { backgroundColor: '#0f294a' } : {}}
+                                onClick={() => { setAuthMode('LOGIN'); setLoginError(''); setAuthSuccess(''); }}
+                            >
+                                Đăng nhập
+                            </button>
+                            <button
+                                type="button"
+                                className={`btn btn-sm flex-grow-1 fw-bold py-2 rounded-2 ${
+                                    authMode === 'REGISTER' ? 'text-white shadow-sm' : 'text-secondary'
+                                }`}
+                                style={authMode === 'REGISTER' ? { backgroundColor: '#0f294a' } : {}}
+                                onClick={() => { setAuthMode('REGISTER'); setLoginError(''); setAuthSuccess(''); }}
+                            >
+                                Đăng ký tài khoản
+                            </button>
                         </div>
 
                         {loginError && <div className="alert alert-danger py-2 small fw-semibold">{loginError}</div>}
+                        {authSuccess && <div className="alert alert-success py-2 small fw-semibold">{authSuccess}</div>}
 
-                        <form onSubmit={handleLogin}>
-                            <div className="mb-3">
-                                <label className="form-label fw-semibold small text-secondary">Tài khoản đăng nhập</label>
-                                <input
-                                    type="text"
-                                    className="form-control form-control-lg fs-6 bg-light border-0"
-                                    placeholder="VD: SV2026001 hoặc admin@ntu.edu.vn"
-                                    required
-                                    value={loginForm.username}
-                                    onChange={e => setLoginForm({ ...loginForm, username: e.target.value })}
-                                />
-                            </div>
-                            <div className="mb-4">
-                                <label className="form-label fw-semibold small text-secondary">Mật khẩu</label>
-                                <input
-                                    type="password"
-                                    className="form-control form-control-lg fs-6 bg-light border-0"
-                                    placeholder="Nhập mật khẩu..."
-                                    required
-                                    value={loginForm.password}
-                                    onChange={e => setLoginForm({ ...loginForm, password: e.target.value })}
-                                />
-                            </div>
-                            <button
-                                type="submit"
-                                className="btn btn-lg w-100 fw-bold fs-6 text-white mb-4"
-                                style={{ backgroundColor: '#0f294a' }}
-                                disabled={loginLoading}
-                            >
-                                {loginLoading ? 'Đang xác thực...' : 'Đăng nhập vào Thư viện'}
-                            </button>
-                        </form>
+                        {authMode === 'LOGIN' ? (
+                            <>
+                                <div className="mb-4">
+                                    <h3 className="fw-bold text-dark mb-1">Đăng nhập Cổng Thư viện</h3>
+                                    <p className="text-muted small">Sử dụng Mã sinh viên / Mã giảng viên hoặc Email đã đăng ký.</p>
+                                </div>
 
-                        <div className="p-3 bg-light rounded-3 border">
-                            <div className="small fw-bold text-secondary mb-2">
-                                ⚡ Truy cập nhanh theo vai trò (Dành cho Demo):
-                            </div>
-                            <div className="row g-2">
-                                {[
-                                    { code: 'SV2026001', label: 'Sinh viên', sub: 'Đọc & Hỏi AI', cls: 'btn-outline-success' },
-                                    { code: 'GV2026001', label: 'Giảng viên', sub: '+ Upload PDF', cls: 'btn-outline-primary' },
-                                    { code: 'TT2026001', label: 'Thủ thư', sub: 'Quản lý kho', cls: 'btn-outline-warning text-dark' },
-                                    { code: 'AD2026001', label: 'Quản trị', sub: 'Toàn hệ thống', cls: 'btn-outline-danger' }
-                                ].map(acc => (
-                                    <div className="col-6" key={acc.code}>
-                                        <button
-                                            type="button"
-                                            className={`btn btn-sm w-100 text-start ${acc.cls}`}
-                                            onClick={() => { setLoginForm({ username: acc.code, password: '123456' }); setLoginError(''); }}
-                                        >
-                                            <div className="fw-bold">{acc.label}</div>
-                                            <div style={{ fontSize: '11px' }}>{acc.code} • {acc.sub}</div>
-                                        </button>
+                                <form onSubmit={handleLogin}>
+                                    <div className="mb-3">
+                                        <label className="form-label fw-semibold small text-secondary">Tài khoản đăng nhập</label>
+                                        <input
+                                            type="text"
+                                            className="form-control form-control-lg fs-6 bg-light border-0"
+                                            placeholder="Nhập mã số hoặc email..."
+                                            required
+                                            value={loginForm.username}
+                                            onChange={e => setLoginForm({ ...loginForm, username: e.target.value })}
+                                        />
                                     </div>
-                                ))}
-                            </div>
-                        </div>
+                                    <div className="mb-4">
+                                        <label className="form-label fw-semibold small text-secondary">Mật khẩu</label>
+                                        <input
+                                            type="password"
+                                            className="form-control form-control-lg fs-6 bg-light border-0"
+                                            placeholder="Nhập mật khẩu..."
+                                            required
+                                            value={loginForm.password}
+                                            onChange={e => setLoginForm({ ...loginForm, password: e.target.value })}
+                                        />
+                                    </div>
+                                    <button
+                                        type="submit"
+                                        className="btn btn-lg w-100 fw-bold fs-6 text-white mb-3"
+                                        style={{ backgroundColor: '#0f294a' }}
+                                        disabled={loginLoading}
+                                    >
+                                        {loginLoading ? 'Đang xác thực...' : 'Đăng nhập vào Thư viện'}
+                                    </button>
+                                </form>
+
+                                <div className="text-center small text-muted mt-3">
+                                    Chưa có tài khoản thư viện?{' '}
+                                    <button
+                                        type="button"
+                                        className="btn btn-link btn-sm p-0 fw-bold text-decoration-none"
+                                        style={{ color: '#0f294a' }}
+                                        onClick={() => { setAuthMode('REGISTER'); setLoginError(''); setAuthSuccess(''); }}
+                                    >
+                                        Đăng ký ngay
+                                    </button>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <div className="mb-3">
+                                    <h3 className="fw-bold text-dark mb-1">Tạo tài khoản Thư viện</h3>
+                                    <p className="text-muted small mb-0">Điền thông tin cá nhân để truy cập kho tài liệu số NTU.</p>
+                                </div>
+
+                                <form onSubmit={handleRegister}>
+                                    <div className="row g-2 mb-2">
+                                        <div className="col-6">
+                                            <label className="form-label fw-semibold small text-secondary mb-1">Mã SV / Giảng viên (*)</label>
+                                            <input
+                                                type="text"
+                                                className="form-control bg-light border-0"
+                                                placeholder="VD: 2310900054"
+                                                required
+                                                value={registerForm.userCode}
+                                                onChange={e => setRegisterForm({ ...registerForm, userCode: e.target.value })}
+                                            />
+                                        </div>
+                                        <div className="col-6">
+                                            <label className="form-label fw-semibold small text-secondary mb-1">Đối tượng (*)</label>
+                                            <select
+                                                className="form-select bg-light border-0"
+                                                value={registerForm.role}
+                                                onChange={e => setRegisterForm({ ...registerForm, role: e.target.value })}
+                                            >
+                                                <option value="STUDENT">Sinh viên</option>
+                                                <option value="LECTURER">Giảng viên</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div className="mb-2">
+                                        <label className="form-label fw-semibold small text-secondary mb-1">Họ và tên (*)</label>
+                                        <input
+                                            type="text"
+                                            className="form-control bg-light border-0"
+                                            placeholder="Nhập họ tên đầy đủ..."
+                                            required
+                                            value={registerForm.fullName}
+                                            onChange={e => setRegisterForm({ ...registerForm, fullName: e.target.value })}
+                                        />
+                                    </div>
+
+                                    <div className="mb-2">
+                                        <label className="form-label fw-semibold small text-secondary mb-1">Email (*)</label>
+                                        <input
+                                            type="email"
+                                            className="form-control bg-light border-0"
+                                            placeholder="example@ntu.edu.vn"
+                                            required
+                                            value={registerForm.email}
+                                            onChange={e => setRegisterForm({ ...registerForm, email: e.target.value })}
+                                        />
+                                    </div>
+
+                                    <div className="row g-2 mb-4">
+                                        <div className="col-6">
+                                            <label className="form-label fw-semibold small text-secondary mb-1">Mật khẩu (*)</label>
+                                            <input
+                                                type="password"
+                                                className="form-control bg-light border-0"
+                                                placeholder="Tối thiểu 6 ký tự"
+                                                required
+                                                value={registerForm.password}
+                                                onChange={e => setRegisterForm({ ...registerForm, password: e.target.value })}
+                                            />
+                                        </div>
+                                        <div className="col-6">
+                                            <label className="form-label fw-semibold small text-secondary mb-1">Nhập lại mật khẩu (*)</label>
+                                            <input
+                                                type="password"
+                                                className="form-control bg-light border-0"
+                                                placeholder="Xác nhận mật khẩu"
+                                                required
+                                                value={registerForm.confirmPassword}
+                                                onChange={e => setRegisterForm({ ...registerForm, confirmPassword: e.target.value })}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        className="btn btn-lg w-100 fw-bold fs-6 text-white mb-3"
+                                        style={{ backgroundColor: '#0f294a' }}
+                                        disabled={loginLoading}
+                                    >
+                                        {loginLoading ? 'Đang tạo tài khoản...' : 'Hoàn tất Đăng ký'}
+                                    </button>
+                                </form>
+
+                                <div className="text-center small text-muted">
+                                    Đã có tài khoản?{' '}
+                                    <button
+                                        type="button"
+                                        className="btn btn-link btn-sm p-0 fw-bold text-decoration-none"
+                                        style={{ color: '#0f294a' }}
+                                        onClick={() => { setAuthMode('LOGIN'); setLoginError(''); }}
+                                    >
+                                        Quay lại Đăng nhập
+                                    </button>
+                                </div>
+                            </>
+                        )}
                     </div>
                 </div>
             </div>

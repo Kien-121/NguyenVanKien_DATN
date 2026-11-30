@@ -7,9 +7,9 @@ const axiosClient = axios.create({
 export const libraryApi = {
     // 0. Xác thực & Quản lý người dùng (Auth & RBAC)
     login: (username, password) => axiosClient.post('/auth/login', { username, password }),
+    register: (data) => axiosClient.post('/auth/register', data),
     getAllUsers: () => axiosClient.get('/auth/users'),
     toggleUserStatus: (userId) => axiosClient.put(`/auth/users/${userId}/toggle-status`),
-
     // 1. Thống kê Dashboard
     getStats: () => axiosClient.get('/dashboard/stats'),
 
