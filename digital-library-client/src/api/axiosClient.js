@@ -10,6 +10,7 @@ export const libraryApi = {
     register: (data) => axiosClient.post('/auth/register', data),
     getAllUsers: () => axiosClient.get('/auth/users'),
     toggleUserStatus: (userId) => axiosClient.put(`/auth/users/${userId}/toggle-status`),
+    updateUserRole: (userId, role) => axiosClient.put(`/auth/users/${userId}/role`, { role }),
     // 1. Thống kê Dashboard
     getStats: () => axiosClient.get('/dashboard/stats'),
 
@@ -53,6 +54,21 @@ export const libraryApi = {
     getDownloadUrl: (docId) => `http://localhost:8080/api/documents/${docId}/download`,
     // 11. Thủ thư AI tư vấn & tìm tài liệu
     chatWithLibrary: (message) => axiosClient.post('/documents/library-chat', { message }),
+    // 12. Quản lý Danh mục chuyên ngành
+    getCategories: () => axiosClient.get('/categories'),
+    createCategory: (data) => axiosClient.post('/categories', data),
+    updateCategory: (id, data) => axiosClient.put(`/categories/${id}`, data),
+    deleteCategory: (id) => axiosClient.delete(`/categories/${id}`),
+
+    // 13. Quản lý Phiếu mượn trả & Thống kê thư viện
+    getAllLoans: () => axiosClient.get('/management/loans'),
+    createLoan: (data) => axiosClient.post('/management/loans', data),
+    returnLoan: (id) => axiosClient.put(`/management/loans/${id}/return`),
+    getLibraryStats: () => axiosClient.get('/management/stats'),
+    requestLoan: (data) => axiosClient.post('/management/loans/request', data),
+    getUserLoans: (userId) => axiosClient.get(`/management/loans/user/${userId}`),
+    approveLoan: (id) => axiosClient.put(`/management/loans/${id}/approve`),
+    requestReturnLoan: (id) => axiosClient.put(`/management/loans/${id}/request-return`),
 };
 
 export default axiosClient;

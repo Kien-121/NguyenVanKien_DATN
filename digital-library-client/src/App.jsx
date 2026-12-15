@@ -2,11 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { libraryApi } from './api/axiosClient';
 import OpenResourcesTab from './components/OpenResourcesTab';
 import LibraryChatWidget from './components/LibraryChatWidget';
+import CatalogAndUploadManager from './components/CatalogAndUploadManager';
+import LoanAndStatsManager from './components/LoanAndStatsManager';
+import MyLoansTab from './components/MyLoansTab';
 import {
     BookOpen, Upload, Sparkles, Search, Trash2, Eye,
     FileText, Layers, LogOut, ShieldCheck, Lock, Unlock, UserCheck,
     MessageSquare, Send, Globe, Download, ArrowLeft, LayoutGrid, List,
-    Filter, X, GraduationCap, CheckCircle2
+    Filter, X, GraduationCap, CheckCircle2, FolderKanban, BarChart3,
+    BookMarked
 } from 'lucide-react';
 
 // Tạo màu bìa sách trang nhã theo ID chuyên ngành
@@ -19,7 +23,7 @@ const COVER_GRADIENTS = [
 ];
 
 export default function App() {
-    // 1. State Đăng nhập & Phân quyền (RBAC)
+    // 1. State Đăng nhập, Đăng ký & Phân quyền (RBAC)
     const [currentUser, setCurrentUser] = useState(() => {
         const saved = localStorage.getItem('ntu_user');
         return saved ? JSON.parse(saved) : null;
@@ -39,7 +43,7 @@ export default function App() {
     const [authSuccess, setAuthSuccess] = useState('');
 
     // State Điều hướng & Giao diện
-    const [activeTab, setActiveTab] = useState('LIBRARY'); // 'LIBRARY' | 'OER' | 'USERS'
+    const [activeTab, setActiveTab] = useState('LIBRARY'); // 'LIBRARY' | 'OER' | 'CATALOG_MANAGE' | 'LOANS_STATS' | 'USERS'
     const [viewMode, setViewMode] = useState('GRID'); // 'GRID' | 'LIST'
     const [userList, setUserList] = useState([]);
 
@@ -59,7 +63,7 @@ export default function App() {
     const [selectedAccessType, setSelectedAccessType] = useState('');
     const [loading, setLoading] = useState(false);
 
-    // State Modal Upload
+    // State Modal Upload nhanh
     const [showUploadModal, setShowUploadModal] = useState(false);
     const [uploadForm, setUploadForm] = useState({
         title: '',
@@ -72,6 +76,32 @@ export default function App() {
         file: null
     });
     const [uploading, setUploading] = useState(false);
+    // State Modal Sinh viên gửi yêu cầu mượn sách
+    const [borrowModalDoc, setBorrowModalDoc] = useState(null);
+    const [borrowDays, setBorrowDays] = useState(14);
+    const [borrowNote, setBorrowNote] = useState('');
+    const [sendingBorrow, setSendingBorrow] = useState(false);
+
+    const handleSendBorrowRequest = async (e) => {
+        e.preventDefault();
+        if (!borrowModalDoc) return;
+        setSendingBorrow(true);
+        try {
+            await libraryApi.requestLoan({
+                userId: currentUser.id,
+                documentId: borrowModalDoc.id,
+                days: borrowDays,
+                note: borrowNote
+            });
+            alert(`Đã gửi yêu cầu mượn "${borrowModalDoc.title}" thành công! Vui lòng theo dõi trạng thái tại mục "Phiếu mượn của tôi".`);
+            setBorrowModalDoc(null);
+            setBorrowNote('');
+        } catch (err) {
+            alert(err.response?.data?.message || 'Không thể gửi yêu cầu mượn!');
+        } finally {
+            setSendingBorrow(false);
+        }
+    };
 
     // State Phòng đọc (Reading Studio) & Trợ lý AI
     const [activeDoc, setActiveDoc] = useState(null);
@@ -87,9 +117,10 @@ export default function App() {
     const [isScreenBlurred, setIsScreenBlurred] = useState(false);
     const [drmWarning, setDrmWarning] = useState('');
 
-    // Kiểm tra phân quyền
+    // Kiểm tra phân quyền an toàn (dùng ?. phòng trường hợp chưa đăng nhập)
     const role = currentUser?.role || 'STUDENT';
     const canUpload = ['ADMIN', 'LIBRARIAN', 'LECTURER'].includes(role);
+    const canManageLibrary = ['ADMIN', 'LIBRARIAN'].includes(role);
     const canDelete = ['ADMIN', 'LIBRARIAN'].includes(role);
     const isAdmin = role === 'ADMIN';
 
@@ -132,7 +163,6 @@ export default function App() {
                 setTimeout(() => setDrmWarning(''), 4000);
             }
             if ((e.ctrlKey || e.metaKey) && ['c', 'p', 's', 'u'].includes(e.key.toLowerCase())) {
-                // Cho phép copy ở ô nhập chat AI nhưng chặn ở vùng đọc tài liệu
                 if (document.activeElement?.tagName !== 'INPUT') {
                     e.preventDefault();
                     setDrmWarning(`⚠️ Cảnh báo DRM: Phím tắt (Ctrl + ${e.key.toUpperCase()}) bị khóa để bảo vệ bản quyền!`);
@@ -196,6 +226,7 @@ export default function App() {
             setLoginLoading(false);
         }
     };
+
     const handleRegister = async (e) => {
         e.preventDefault();
         setLoginError('');
@@ -261,6 +292,17 @@ export default function App() {
             setUserList(res.data || []);
         } catch (err) {
             alert('Lỗi cập nhật trạng thái tài khoản!');
+        }
+    };
+
+    const handleChangeUserRole = async (userId, newRole, fullName) => {
+        if (!window.confirm(`Xác nhận đổi vai trò của "${fullName}" sang ${newRole}?`)) return;
+        try {
+            await libraryApi.updateUserRole(userId, newRole);
+            const res = await libraryApi.getAllUsers();
+            setUserList(res.data || []);
+        } catch (err) {
+            alert('Lỗi cập nhật vai trò: ' + (err.response?.data?.message || err.message));
         }
     };
 
@@ -388,7 +430,7 @@ export default function App() {
     };
 
     // =========================================================================
-    // 1. MÀN HÌNH ĐĂNG NHẬP CHUYÊN NGHIỆP (SPLIT-SCREEN)
+    // 1. MÀN HÌNH ĐĂNG NHẬP & ĐĂNG KÝ (SPLIT-SCREEN)
     // =========================================================================
     if (!currentUser) {
         return (
@@ -696,7 +738,6 @@ export default function App() {
                     >
                         {readingSession?.presignedUrl ? (
                             <>
-                                {/* Watermark động chỉ áp dụng cho tài liệu DRM */}
                                 {!isOpenDoc && (
                                     <div
                                         className="position-absolute top-0 start-0 w-100 h-100 d-flex flex-wrap justify-content-around align-content-around"
@@ -715,7 +756,6 @@ export default function App() {
                                     </div>
                                 )}
 
-                                {/* Màn chắn chống chụp màn hình khi mất focus cửa sổ */}
                                 {!isOpenDoc && isScreenBlurred && (
                                     <div
                                         className="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center bg-dark bg-opacity-75 text-white p-4 text-center"
@@ -775,7 +815,6 @@ export default function App() {
                             </div>
                         </div>
 
-                        {/* TAB 1: TÓM TẮT & TỪ KHÓA */}
                         {aiPanelTab === 'SUMMARY' && (
                             <div className="p-3 overflow-auto flex-grow-1">
                                 {(canUpload || !aiInsight) && (
@@ -819,7 +858,6 @@ export default function App() {
                             </div>
                         )}
 
-                        {/* TAB 2: HỎI ĐÁP RAG TRỰC TIẾP VỚI TÀI LIỆU */}
                         {aiPanelTab === 'CHAT' && (
                             <div className="d-flex flex-column flex-grow-1 overflow-hidden p-3">
                                 <div className="d-flex flex-wrap gap-1 mb-2">
@@ -884,7 +922,7 @@ export default function App() {
     }
 
     // =========================================================================
-    // 3. GIAO DIỆN CỔNG THƯ VIỆN SỐ CHÍNH (CHUYÊN NGHIỆP)
+    // 3. GIAO DIỆN CỔNG THƯ VIỆN SỐ CHÍNH
     // =========================================================================
     return (
         <div className="min-vh-100 d-flex flex-column">
@@ -892,7 +930,7 @@ export default function App() {
             <nav className="navbar navbar-expand-lg navbar-dark ntu-navbar sticky-top py-2">
                 <div className="container">
                     <div
-                        className="navbar-brand d-flex align-items-center gap-2 cursor-pointer"
+                        className="navbar-brand d-flex align-items-center gap-2"
                         style={{ cursor: 'pointer' }}
                         onClick={() => setActiveTab('LIBRARY')}
                     >
@@ -906,21 +944,53 @@ export default function App() {
                     </div>
 
                     {/* Menu điều hướng trung tâm */}
-                    <div className="d-flex align-items-center gap-1 mx-auto my-2 my-lg-0">
+                    <div className="d-flex flex-wrap align-items-center gap-1 mx-auto my-2 my-lg-0">
                         <button
+                            type="button"
                             className={`btn btn-sm fw-semibold px-3 d-flex align-items-center gap-1 ${activeTab === 'LIBRARY' ? 'btn-warning text-dark' : 'text-white'}`}
                             onClick={() => setActiveTab('LIBRARY')}
                         >
                             <BookOpen size={16} /> Kho Tài liệu nội bộ
                         </button>
                         <button
+                            type="button"
                             className={`btn btn-sm fw-semibold px-3 d-flex align-items-center gap-1 ${activeTab === 'OER' ? 'btn-warning text-dark' : 'text-white'}`}
                             onClick={() => setActiveTab('OER')}
                         >
                             <Globe size={16} /> Học liệu Mở (OER)
                         </button>
+                        {!canManageLibrary && (
+                            <button
+                                type="button"
+                                className={`btn btn-sm fw-semibold px-3 d-flex align-items-center gap-1 ${activeTab === 'MY_LOANS' ? 'btn-warning text-dark' : 'text-white'}`}
+                                onClick={() => setActiveTab('MY_LOANS')}
+                            >
+                                <BookMarked size={16} /> Phiếu mượn của tôi
+                            </button>
+                        )}
+
+                        {canManageLibrary && (
+                            <>
+                                <button
+                                    type="button"
+                                    className={`btn btn-sm fw-semibold px-3 d-flex align-items-center gap-1 ${activeTab === 'CATALOG_MANAGE' ? 'btn-warning text-dark' : 'text-white'}`}
+                                    onClick={() => setActiveTab('CATALOG_MANAGE')}
+                                >
+                                    <FolderKanban size={16} /> Danh mục & Upload PDF
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`btn btn-sm fw-semibold px-3 d-flex align-items-center gap-1 ${activeTab === 'LOANS_STATS' ? 'btn-warning text-dark' : 'text-white'}`}
+                                    onClick={() => setActiveTab('LOANS_STATS')}
+                                >
+                                    <BarChart3 size={16} /> Mượn trả & Thống kê
+                                </button>
+                            </>
+                        )}
+
                         {isAdmin && (
                             <button
+                                type="button"
                                 className={`btn btn-sm fw-semibold px-3 d-flex align-items-center gap-1 ${activeTab === 'USERS' ? 'btn-warning text-dark' : 'text-white'}`}
                                 onClick={handleOpenUsersTab}
                             >
@@ -933,7 +1003,7 @@ export default function App() {
                     <div className="d-flex align-items-center gap-2">
                         {canUpload && (
                             <button
-                                className="btn btn-sm btn-light fw-bold text-primary d-flex align-items-center gap-1"
+                                className="btn btn-sm btn-light fw-bold text-primary d-flex align-items-center gap-1 text-nowrap"
                                 onClick={() => setShowUploadModal(true)}
                             >
                                 <Upload size={15} /> Tải lên PDF
@@ -957,6 +1027,27 @@ export default function App() {
             {activeTab === 'OER' && (
                 <main className="container py-4 flex-grow-1">
                     <OpenResourcesTab />
+                </main>
+            )}
+            {activeTab === 'MY_LOANS' && (
+                <main className="flex-grow-1">
+                    <MyLoansTab currentUser={currentUser} onOpenReader={handleOpenReader} />
+                </main>
+            )}
+
+            {activeTab === 'CATALOG_MANAGE' && canManageLibrary && (
+                <main className="flex-grow-1">
+                    <CatalogAndUploadManager
+                        documents={documents}
+                        categories={categories}
+                        onRefreshData={fetchInitialData}
+                    />
+                </main>
+            )}
+
+            {activeTab === 'LOANS_STATS' && canManageLibrary && (
+                <main className="flex-grow-1">
+                    <LoanAndStatsManager documents={documents} />
                 </main>
             )}
 
@@ -987,7 +1078,25 @@ export default function App() {
                                             <td className="fw-bold text-primary">{u.userCode}</td>
                                             <td className="fw-semibold">{u.fullName}</td>
                                             <td className="text-muted small">{u.email}</td>
-                                            <td><span className={`badge ${roleBadgeInfo[u.role]?.color || 'bg-secondary'}`}>{u.role}</span></td>
+                                            <td>
+                                                {u.id === currentUser.id ? (
+                                                    <span className={`badge ${roleBadgeInfo[u.role]?.color || 'bg-secondary'}`}>
+                                                        {roleBadgeInfo[u.role]?.label || u.role} (Bạn)
+                                                    </span>
+                                                ) : (
+                                                    <select
+                                                        className="form-select form-select-sm fw-semibold"
+                                                        style={{ maxWidth: '185px' }}
+                                                        value={u.role}
+                                                        onChange={(e) => handleChangeUserRole(u.id, e.target.value, u.fullName)}
+                                                    >
+                                                        <option value="STUDENT">Sinh viên (STUDENT)</option>
+                                                        <option value="LECTURER">Giảng viên (LECTURER)</option>
+                                                        <option value="LIBRARIAN">Thủ thư (LIBRARIAN)</option>
+                                                        <option value="ADMIN">Quản trị viên (ADMIN)</option>
+                                                    </select>
+                                                )}
+                                            </td>
                                             <td><span className={`badge ${u.status === 'ACTIVE' ? 'bg-success' : 'bg-secondary'}`}>{u.status}</span></td>
                                             <td className="text-end">
                                                 {u.id !== currentUser.id && (
@@ -1032,7 +1141,7 @@ export default function App() {
                                     onChange={(e) => setKeyword(e.target.value)}
                                 />
                                 {keyword && (
-                                    <button type="button" className="btn btn-sm text-muted" onClick={() => { setKeyword(''); }}>
+                                    <button type="button" className="btn btn-sm text-muted" onClick={() => setKeyword('')}>
                                         <X size={16} />
                                     </button>
                                 )}
@@ -1113,7 +1222,7 @@ export default function App() {
                                 </div>
                             </aside>
 
-                            {/* Cột phải: Danh sách tài liệu (Dạng Lưới Thẻ Sách hoặc Danh sách) */}
+                            {/* Cột phải: Danh sách tài liệu */}
                             <section className="col-lg-9">
                                 <div className="d-flex justify-content-between align-items-center mb-3">
                                     <div className="fw-bold text-dark">
@@ -1146,7 +1255,6 @@ export default function App() {
                                         <p className="text-muted small mb-0">Hãy thử đổi từ khóa tìm kiếm hoặc bỏ chọn bộ lọc ở cột bên trái.</p>
                                     </div>
                                 ) : viewMode === 'GRID' ? (
-                                    /* CHẾ ĐỘ LƯỚI THẺ SÁCH CHUYÊN NGHIỆP */
                                     <div className="row g-3">
                                         {documents.map((doc, idx) => {
                                             const isOpen = doc.accessType === 'OPEN_ACCESS';
@@ -1154,7 +1262,6 @@ export default function App() {
                                             return (
                                                 <div className="col-md-6 col-xl-4" key={doc.id}>
                                                     <div className="book-card h-100 d-flex flex-column">
-                                                        {/* Bìa sách */}
                                                         <div className="book-cover" style={{ background: gradient }}>
                                                             <div className="d-flex justify-content-between align-items-start" style={{ zIndex: 2 }}>
                                                                 <span className="badge bg-black bg-opacity-25 fw-semibold" style={{ fontSize: '10px' }}>
@@ -1169,7 +1276,6 @@ export default function App() {
                                                             <div className="book-cover-title">{doc.title}</div>
                                                         </div>
 
-                                                        {/* Thông tin chi tiết */}
                                                         <div className="p-3 d-flex flex-column flex-grow-1">
                                                             <div className="small text-muted mb-1">
                                                                 Tác giả: <strong className="text-dark">{doc.author}</strong>
@@ -1181,7 +1287,6 @@ export default function App() {
                                                                 </span>
                                                             </div>
 
-                                                            {/* Nút hành động */}
                                                             <div className="mt-auto d-flex gap-2">
                                                                 <button
                                                                     className="btn btn-sm btn-primary fw-semibold flex-grow-1 d-flex align-items-center justify-content-center gap-1"
@@ -1190,6 +1295,20 @@ export default function App() {
                                                                 >
                                                                     <BookOpen size={14} /> Đọc & Trợ lý AI
                                                                 </button>
+                                                                {!canManageLibrary && (
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-sm btn-outline-warning text-dark fw-semibold d-flex align-items-center gap-1"
+                                                                        onClick={() => {
+                                                                            setBorrowModalDoc(doc);
+                                                                            setBorrowDays(14);
+                                                                            setBorrowNote('');
+                                                                        }}
+                                                                        title="Gửi yêu cầu mượn tài liệu"
+                                                                    >
+                                                                        <BookMarked size={14} /> Mượn
+                                                                    </button>
+                                                                )}
                                                                 {isOpen && (
                                                                     <a
                                                                         href={libraryApi.getDownloadUrl(doc.id)}
@@ -1216,7 +1335,6 @@ export default function App() {
                                         })}
                                     </div>
                                 ) : (
-                                    /* CHẾ ĐỘ DANH SÁCH (TABLE) */
                                     <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
                                         <div className="table-responsive">
                                             <table className="table table-hover align-middle mb-0">
@@ -1367,8 +1485,56 @@ export default function App() {
                             </form>
                         </div>
                     </div>
-                </div>  
+                </div>
             )}
+            {/* MODAL SINH VIÊN GỬI YÊU CẦU MƯỢN SÁCH */}
+            {borrowModalDoc && (
+                <div className="modal d-block" style={{ backgroundColor: 'rgba(15, 23, 42, 0.65)', zIndex: 1055 }}>
+                    <div className="modal-dialog modal-dialog-centered">
+                        <div className="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                            <div className="modal-header text-white" style={{ backgroundColor: '#0f294a' }}>
+                                <h6 className="modal-title fw-bold d-flex align-items-center gap-2">
+                                    <BookMarked size={18} className="text-warning" /> Đăng ký Mượn Tài liệu
+                                </h6>
+                                <button type="button" className="btn-close btn-close-white" onClick={() => setBorrowModalDoc(null)} />
+                            </div>
+                            <form onSubmit={handleSendBorrowRequest}>
+                                <div className="modal-body p-4">
+                                    <div className="p-3 bg-light rounded-3 mb-3 border">
+                                        <div className="fw-bold text-dark">{borrowModalDoc.title}</div>
+                                        <div className="small text-muted">Tác giả: {borrowModalDoc.author} • Độc giả: {currentUser.fullName} ({currentUser.userCode})</div>
+                                    </div>
+                                    <div className="mb-3">
+                                        <label className="form-label small fw-bold">Thời hạn muốn mượn (ngày)</label>
+                                        <select className="form-select" value={borrowDays} onChange={e => setBorrowDays(Number(e.target.value))}>
+                                            <option value={7}>7 ngày (1 tuần)</option>
+                                            <option value={14}>14 ngày (2 tuần)</option>
+                                            <option value={30}>30 ngày (1 tháng - Nghiên cứu ĐATN)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="form-label small fw-bold">Ghi chú gửi Thủ thư</label>
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            placeholder="VD: Mượn bản in / cấp quyền nghiên cứu đồ án..."
+                                            value={borrowNote}
+                                            onChange={e => setBorrowNote(e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="modal-footer bg-light">
+                                    <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setBorrowModalDoc(null)}>Hủy</button>
+                                    <button type="submit" className="btn btn-warning btn-sm fw-bold text-dark px-4" disabled={sendingBorrow}>
+                                        {sendingBorrow ? 'Đang gửi...' : 'Gửi yêu cầu mượn'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* Trợ lý Thủ thư AI nổi ở góc dưới bên phải */}
             <LibraryChatWidget onSelectDocument={handleOpenReader} />
         </div>
