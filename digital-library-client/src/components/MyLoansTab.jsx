@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { libraryApi } from '../api/axiosClient';
-import { BookMarked, Clock, CheckCircle2, AlertTriangle, RotateCcw, Hourglass } from 'lucide-react';
+import { BookMarked, Clock, CheckCircle2, AlertTriangle, RotateCcw, Hourglass, XCircle } from 'lucide-react';
 
 export default function MyLoansTab({ currentUser, onOpenReader }) {
     const [myLoans, setMyLoans] = useState([]);
@@ -45,22 +45,46 @@ export default function MyLoansTab({ currentUser, onOpenReader }) {
                 return <span className="badge bg-danger-subtle text-danger d-inline-flex align-items-center gap-1"><AlertTriangle size={12} /> Quá hạn trả</span>;
             case 'RETURNED':
                 return <span className="badge bg-success-subtle text-success d-inline-flex align-items-center gap-1"><CheckCircle2 size={12} /> Đã hoàn trả</span>;
+            case 'REJECTED':
+                return <span className="badge bg-danger text-white d-inline-flex align-items-center gap-1"><XCircle size={12} /> Bị từ chối</span>;
             default:
                 return <span className="badge bg-secondary">{status}</span>;
         }
     };
 
+    const activeStatuses = ['PENDING', 'BORROWED', 'OVERDUE', 'RETURN_REQUESTED'];
+    const activeCount = myLoans.filter(l => activeStatuses.includes(l.status)).length;
+    const overdueCount = myLoans.filter(l => l.status === 'OVERDUE').length;
+    const maxQuota = currentUser?.role === 'LECTURER' ? 5 : 3;
+
     return (
         <div className="container py-4">
             <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
-                <div className="card-header text-white py-3 d-flex justify-content-between align-items-center" style={{ backgroundColor: '#0f294a' }}>
+                <div className="card-header text-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style={{ backgroundColor: '#0f294a' }}>
                     <h5 className="fw-bold mb-0 d-flex align-items-center gap-2">
                         <BookMarked size={20} className="text-warning" /> Danh sách Phiếu Mượn / Trả của tôi
                     </h5>
-                    <span className="badge bg-warning text-dark rounded-pill px-3 py-2">
-                        {myLoans.length} phiếu
-                    </span>
+                    <div className="d-flex align-items-center gap-2">
+                        <span className={`badge ${activeCount >= maxQuota ? 'bg-danger' : 'bg-light text-dark'} rounded-pill px-3 py-2`}>
+                            Hạn mức đang dùng: {activeCount}/{maxQuota} cuốn
+                        </span>
+                        <span className="badge bg-warning text-dark rounded-pill px-3 py-2">
+                            {myLoans.length} phiếu
+                        </span>
+                    </div>
                 </div>
+
+                {overdueCount > 0 && (
+                    <div className="alert alert-danger rounded-0 m-0 py-2 px-4 small fw-semibold d-flex align-items-center gap-2">
+                        <AlertTriangle size={16} /> Bạn đang có {overdueCount} tài liệu quá hạn. Hệ thống tạm khóa quyền mượn thêm cho đến khi bạn hoàn trả sách quá hạn!
+                    </div>
+                )}
+
+                {overdueCount === 0 && activeCount >= maxQuota && (
+                    <div className="alert alert-warning rounded-0 m-0 py-2 px-4 small fw-semibold d-flex align-items-center gap-2">
+                        <AlertTriangle size={16} /> Bạn đã đạt hạn mức mượn tối đa ({maxQuota} tài liệu cùng lúc). Hãy hoàn trả bớt sách để mượn tài liệu mới.
+                    </div>
+                )}
 
                 {loading ? (
                     <div className="text-center py-5 text-muted">Đang tải lịch sử mượn trả...</div>
@@ -68,7 +92,7 @@ export default function MyLoansTab({ currentUser, onOpenReader }) {
                     <div className="text-center py-5 text-muted">
                         <BookMarked size={42} className="opacity-50 mb-2" />
                         <div className="fw-semibold">Bạn chưa có yêu cầu mượn tài liệu nào.</div>
-                        <div className="small">Hãy quay lại tab "Kho Tài liệu nội bộ" và nhấn nút <strong>Mượn sách</strong> trên tài liệu cần mượn.</div>
+                        <div className="small">Hãy quay lại tab "Kho Tài liệu nội bộ" và nhấn nút <strong>Mượn</strong> trên tài liệu cần mượn.</div>
                     </div>
                 ) : (
                     <div className="table-responsive">
@@ -88,8 +112,16 @@ export default function MyLoansTab({ currentUser, onOpenReader }) {
                                         <td>
                                             <div className="fw-bold text-dark">{loan.document?.title}</div>
                                             <div className="text-muted" style={{ fontSize: '11px' }}>
-                                                Tác giả: {loan.document?.author} {loan.note ? `• ${loan.note}` : ''}
+                                                Tác giả: {loan.document?.author}
                                             </div>
+                                            {loan.note && (
+                                                <div
+                                                    className={loan.status === 'REJECTED' ? 'text-danger fw-semibold mt-1' : 'text-muted mt-1'}
+                                                    style={{ fontSize: '11px' }}
+                                                >
+                                                    {loan.status === 'REJECTED' ? `⚠️ ${loan.note}` : loan.note}
+                                                </div>
+                                            )}
                                         </td>
                                         <td>{new Date(loan.borrowDate).toLocaleDateString('vi-VN')}</td>
                                         <td>{new Date(loan.dueDate).toLocaleDateString('vi-VN')}</td>

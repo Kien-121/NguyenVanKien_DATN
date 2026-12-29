@@ -19,6 +19,7 @@ import vn.edu.ntu.digital_library.repository.DocumentRepository;
 
 import java.io.InputStream;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -31,18 +32,17 @@ public class GeminiAiService {
     private final AiDocumentInsightRepository aiInsightRepository;
     private final MinioService minioService;
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final RestClient restClient = RestClient.create();
+    private volatile String cachedWorkingModel = null;
 
     @Value("${gemini.api.key}")
     private String apiKey;
 
-    // Danh sách đầy đủ các model Gemini trên Google AI Studio để đảm bảo tỉ lệ kết nối thành công cao nhất
     private static final List<String> GEMINI_MODELS = List.of(
+            "gemini-3.5-flash-lite",
+            "gemini-3.6-flash",
             "gemini-3.8-flash",
-            "gemini-3.8-flash-lite",
-            "gemini-2.5-flash",
-            "gemini-2.0-flash",
-            "gemini-2.0-flash-lite",
-            "gemini-1.5-flash-latest"
+            "gemini-helium"
     );
 
     private static final Set<String> VIETNAMESE_STOPWORDS = new HashSet<>(Arrays.asList(
@@ -52,8 +52,83 @@ public class GeminiAiService {
             "hỏi", "biết", "ãy", "hãy", "tôi", "bạn", "mình", "năm", "ngày", "tháng"
     ));
 
+    private String callGeminiApi(String prompt, String logContext, int maxOutputTokens) {
+        return callGeminiApi(prompt, logContext, maxOutputTokens, false);
+    }
+
     /**
-     * Quét văn bản xuyên suốt file PDF (đọc tối đa 40 trang) và LOẠI BỎ HOÀN TOÀN các dòng Mục lục (có dấu .....)
+     * Hàm gọi Google Gemini API dùng chung (tái sử dụng RestClient, cache model hoạt động & hỗ trợ JSON mode)
+     */
+    private String callGeminiApi(String prompt, String logContext, int maxOutputTokens, boolean jsonMode) {
+        if (apiKey == null || apiKey.isBlank()) {
+            log.error("===> Chưa cấu hình gemini.api.key trong application.properties!");
+            return null;
+        }
+
+        Map<String, Object> genConfig = new HashMap<>();
+        genConfig.put("temperature", 0.4);
+        genConfig.put("maxOutputTokens", maxOutputTokens);
+        if (jsonMode) {
+            genConfig.put("responseMimeType", "application/json");
+        }
+
+        Map<String, Object> requestBody = Map.of(
+                "contents", List.of(
+                        Map.of("parts", List.of(Map.of("text", prompt)))
+                ),
+                "generationConfig", genConfig
+        );
+
+        List<String> modelsToTry = new ArrayList<>();
+        if (cachedWorkingModel != null) {
+            modelsToTry.add(cachedWorkingModel);
+        }
+        for (String m : GEMINI_MODELS) {
+            if (!m.equals(cachedWorkingModel)) {
+                modelsToTry.add(m);
+            }
+        }
+
+        for (String modelName : modelsToTry) {
+            String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/"
+                    + modelName + ":generateContent?key=" + apiKey.trim();
+            try {
+                String rawResponse = this.restClient.post()
+                        .uri(endpoint)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(requestBody)
+                        .retrieve()
+                        .body(String.class);
+
+                JsonNode rootNode = objectMapper.readTree(rawResponse);
+                String text = rootNode.path("candidates").get(0)
+                        .path("content").path("parts").get(0)
+                        .path("text").asText().trim();
+
+                if (!text.isBlank()) {
+                    cachedWorkingModel = modelName;
+                    log.info("===> Gemini ({}) phản hồi thành công cho [{}]", modelName, logContext);
+                    return text;
+                }
+            } catch (org.springframework.web.client.RestClientResponseException ex) {
+                if (modelName.equals(cachedWorkingModel)) {
+                    cachedWorkingModel = null;
+                }
+                log.warn("===> Model {} từ chối [{}] - HTTP {}",
+                        modelName, logContext, ex.getStatusCode());
+            } catch (Exception ex) {
+                if (modelName.equals(cachedWorkingModel)) {
+                    cachedWorkingModel = null;
+                }
+                log.warn("===> Model {} lỗi kết nối [{}]: {}",
+                        modelName, logContext, ex.getMessage());
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Quét văn bản xuyên suốt file PDF (đọc tối đa 40 trang) và loại bỏ phần Mục lục
      */
     private String extractCleanTextFromPdf(String minioObjectName) {
         try (InputStream is = minioService.downloadFile(minioObjectName);
@@ -72,11 +147,9 @@ public class GeminiAiService {
                 String trimmed = line.trim();
                 if (trimmed.isEmpty()) continue;
 
-                // 1. Bỏ qua các dòng Mục lục có từ 4 dấu chấm liên tiếp trở lên (VD: "1.1 Tổng quan ........ 4")
                 if (trimmed.contains("....") || trimmed.matches(".*\\.{3,}\\s*\\d+$")) {
                     continue;
                 }
-                // 2. Bỏ qua các dòng chỉ là số trang hoặc tiêu đề MỤC LỤC / DANH MỤC
                 if (trimmed.matches("^\\d+$") || trimmed.matches("^\\d+\\s*/\\s*\\d+$")) {
                     continue;
                 }
@@ -91,9 +164,6 @@ public class GeminiAiService {
             }
 
             String cleanedText = cleanLines.toString().trim();
-            log.info("===> Đã quét {} trang PDF (lọc sạch Mục lục), thu được {} ký tự nội dung thực tế.",
-                    Math.min(40, totalPages), cleanedText.length());
-
             return cleanedText.length() > 18000 ? cleanedText.substring(0, 18000) : cleanedText;
         } catch (Exception e) {
             log.error("===> Không đọc được PDF từ MinIO: {}", e.getMessage());
@@ -101,10 +171,6 @@ public class GeminiAiService {
         }
     }
 
-    /**
-     * Bộ tổng hợp nội dung cốt lõi thông minh khi quét toàn bộ văn bản PDF
-     * (Chỉ lấy các câu văn hoàn chỉnh có vị ngữ, tuyệt đối không lấy đầu mục rời rạc hay thông tin cá nhân)
-     */
     private Map<String, String> synthesizePdfContentLocally(String cleanPdfText, Document doc) {
         if (cleanPdfText == null || cleanPdfText.isBlank()) {
             return Map.of(
@@ -113,7 +179,6 @@ public class GeminiAiService {
             );
         }
 
-        // Loại bỏ phần Quốc hiệu và các dòng kê khai thông tin hành chính cá nhân
         String textBody = cleanPdfText
                 .replaceAll("(?i)TRƯỜNG ĐẠI HỌC NGUYỄN TRÃI.*", "")
                 .replaceAll("(?i)CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM.*", "")
@@ -122,11 +187,9 @@ public class GeminiAiService {
                 .replaceAll("(?i)(Họ và tên|Ngày sinh|Giới tính|Số điện thoại|Email|Mã SV|Lớp|Khóa|Đơn vị công tác)\\s*:[^\\n]*", "")
                 .replaceAll("\\.{3,}", " ");
 
-        // Gom các dòng thành văn bản liền mạch và tách theo câu kết thúc bằng dấu chấm
         String normalized = textBody.replaceAll("\\r?\\n+", " ").replaceAll("\\s{2,}", " ").trim();
         String[] rawSentences = normalized.split("(?<=[.!?])\\s+");
 
-        // Chọn lọc những câu văn thực sự mang hàm lượng kiến thức/mục tiêu/công nghệ (có độ dài >= 60 ký tự và không chứa số mục lục)
         List<String> coreSentences = new ArrayList<>();
         List<String> priorityTerms = List.of(
                 "đề tài", "mục tiêu", "hệ thống", "xây dựng", "nghiên cứu", "ứng dụng",
@@ -136,20 +199,17 @@ public class GeminiAiService {
 
         for (String sen : rawSentences) {
             String s = sen.trim();
-            // Bỏ qua các câu quá ngắn, câu chứa nhiều số đề mục kiểu "1.1.1", "1.1.2" hoặc dấu chấm lửng
             if (s.length() < 65 || s.length() > 380) continue;
             if (s.matches(".*\\b\\d+\\.\\d+\\.\\d+\\b.*")) continue;
             if (s.toLowerCase().contains("lời cảm ơn") || s.toLowerCase().contains("ký và ghi rõ họ tên")) continue;
 
             String lowerS = s.toLowerCase();
-            boolean hasImportantTerm = priorityTerms.stream().anyMatch(lowerS::contains);
-            if (hasImportantTerm) {
+            if (priorityTerms.stream().anyMatch(lowerS::contains)) {
                 coreSentences.add(s);
             }
             if (coreSentences.size() >= 6) break;
         }
 
-        // Nếu tài liệu ngắn chưa đủ 6 câu theo từ khóa ưu tiên thì lấy các câu văn hoàn chỉnh đầu tiên
         if (coreSentences.size() < 3) {
             for (String sen : rawSentences) {
                 String s = sen.trim();
@@ -160,14 +220,10 @@ public class GeminiAiService {
             }
         }
 
-        String finalSummary;
-        if (!coreSentences.isEmpty()) {
-            finalSummary = String.join(" ", coreSentences);
-        } else {
-            finalSummary = normalized.substring(0, Math.min(700, normalized.length()));
-        }
+        String finalSummary = !coreSentences.isEmpty()
+                ? String.join(" ", coreSentences)
+                : normalized.substring(0, Math.min(700, normalized.length()));
 
-        // Trích xuất từ khóa chuyên ngành thực tế xuất hiện trong toàn bộ file PDF
         List<String> dictionary = List.of(
                 "Đồ án tốt nghiệp", "Thư viện số", "Đại học Nguyễn Trãi", "Spring Boot",
                 "ReactJS", "Cơ sở dữ liệu", "MySQL", "MinIO", "Gemini AI",
@@ -204,10 +260,8 @@ public class GeminiAiService {
             throw new RuntimeException("Tài liệu chưa có file PDF trên MinIO!");
         }
 
-        // 1. Quét toàn bộ văn bản thực tế từ file PDF (đã tự động xóa sạch phần Mục lục có dấu .....)
         String cleanPdfText = extractCleanTextFromPdf(files.get(0).getMinioObjectName());
 
-        // 2. Tạo Prompt yêu cầu Gemini tổng hợp thành đoạn văn tóm tắt học thuật chuẩn mực
         String prompt = String.format("""
                 Bạn là chuyên gia phân tích học thuật của Thư viện số Trường Đại học Nguyễn Trãi.
                 Hãy đọc toàn bộ nội dung văn bản trích xuất từ tài liệu "%s" (Tác giả: %s) dưới đây:
@@ -216,7 +270,7 @@ public class GeminiAiService {
                 ===================================================
                 
                 YÊU CẦU BẮT BUỘC:
-                1. "summary": Viết một đoạn văn tóm tắt tổng quan, mạch lạc, hoàn chỉnh (khoảng 130 - 200 từ bằng tiếng Việt) nêu bật mục tiêu của tài liệu/đề tài, các nội dung chính, nền tảng công nghệ và giải pháp được trình bày trong file. TUYỆT ĐỐI KHÔNG chép lại mục lục, không liệt kê số chương mục rời rạc hay các dấu chấm lửng (....), không chép số điện thoại/email cá nhân.
+                1. "summary": Viết một đoạn văn tóm tắt tổng quan, mạch lạc, hoàn chỉnh (khoảng 130 - 200 từ bằng tiếng Việt) nêu bật mục tiêu của tài liệu/đề tài, các nội dung chính, nền tảng công nghệ và giải pháp được trình bày trong file. TUYỆT ĐỐI KHÔNG chép lại mục lục, không liệt kê số chương mục rời rạc hay các dấu chấm lửng (....).
                 2. "keywords": Trích xuất 5 đến 7 từ khóa chuyên ngành quan trọng nhất trong tài liệu (ngăn cách bởi dấu phẩy).
                 
                 Chỉ trả về duy nhất 1 đối tượng JSON hợp lệ:
@@ -227,62 +281,31 @@ public class GeminiAiService {
                 cleanPdfText.isEmpty() ? document.getTitle() : cleanPdfText
         );
 
-        Map<String, Object> requestBody = Map.of(
-                "contents", List.of(
-                        Map.of("parts", List.of(Map.of("text", prompt)))
-                )
-        );
-
-        RestClient restClient = RestClient.create();
+        String aiText = callGeminiApi(prompt, "Tóm tắt PDF #" + documentId, 1200, true);
         String summary = null;
         String keywords = null;
 
-        // 3. Xoay vòng qua danh sách model Gemini
-        for (String modelName : GEMINI_MODELS) {
-            String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/"
-                    + modelName + ":generateContent?key=" + apiKey.trim();
+        if (aiText != null) {
             try {
-                log.info("===> Đang gửi văn bản PDF tới Google Gemini (Model: {})...", modelName);
-                String rawResponse = restClient.post()
-                        .uri(endpoint)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .body(requestBody)
-                        .retrieve()
-                        .body(String.class);
-
-                JsonNode rootNode = objectMapper.readTree(rawResponse);
-                String aiText = rootNode.path("candidates").get(0)
-                        .path("content").path("parts").get(0)
-                        .path("text").asText().trim();
-
                 int firstBrace = aiText.indexOf('{');
                 int lastBrace = aiText.lastIndexOf('}');
                 if (firstBrace != -1 && lastBrace > firstBrace) {
                     aiText = aiText.substring(firstBrace, lastBrace + 1);
                 }
-
                 JsonNode resultJson = objectMapper.readTree(aiText);
                 summary = resultJson.path("summary").asText();
                 keywords = resultJson.path("keywords").asText();
-
-                if (summary != null && !summary.isBlank()) {
-                    log.info("===> Gemini Cloud ({}) đã tóm tắt thành công!", modelName);
-                    break;
-                }
-            } catch (Exception ex) {
-                log.warn("===> Model {} bận hoặc không khả dụng: {}", modelName, ex.getMessage());
+            } catch (Exception e) {
+                log.warn("===> Không parse được JSON tóm tắt từ Gemini: {}", e.getMessage());
             }
         }
 
-        // 4. Nếu máy chủ Google quá tải 503, sử dụng bộ tổng hợp câu văn học thuật đã lọc sạch Mục lục
         if (summary == null || summary.isBlank()) {
-            log.info("===> Kích hoạt bộ tổng hợp nội dung học thuật trực tiếp từ văn bản PDF đã làm sạch!");
             Map<String, String> localResult = synthesizePdfContentLocally(cleanPdfText, document);
             summary = localResult.get("summary");
             keywords = localResult.get("keywords");
         }
 
-        // 5. Lưu kết quả vào MySQL
         AiDocumentInsight insight = aiInsightRepository.findByDocumentId(documentId)
                 .orElse(AiDocumentInsight.builder().document(document).build());
 
@@ -292,9 +315,6 @@ public class GeminiAiService {
         return aiInsightRepository.save(insight);
     }
 
-    /**
-     * Bộ lọc trả lời câu hỏi trực tiếp từ PDF (Có Guardrails chặn câu hỏi ngoài lề)
-     */
     private String answerLocallyFromPdf(String cleanPdfText, String question, Document doc) {
         String refusalMessage = "Xin lỗi bạn, tôi là Trợ lý Học thuật của Thư viện số Trường Đại học Nguyễn Trãi. "
                 + "Câu hỏi của bạn nằm ngoài phạm vi nội dung của tài liệu \"" + doc.getTitle() + "\" và nghiệp vụ thư viện. "
@@ -305,10 +325,9 @@ public class GeminiAiService {
         }
 
         String lowerQuestion = question.toLowerCase().trim();
-
         if (lowerQuestion.contains("thư viện") || lowerQuestion.contains("mượn sách")) {
             return "Thư viện số Trường Đại học Nguyễn Trãi hỗ trợ sinh viên và giảng viên tra cứu giáo trình, "
-                    + "đọc trực tuyến bảo mật DRM (link tự hủy sau 15 phút) và tích hợp AI tóm tắt học thuật.";
+                    + "đọc trực tuyến bảo mật DRM và tích hợp AI tóm tắt học thuật.";
         }
 
         List<String> meaningfulKeywords = Arrays.stream(lowerQuestion.replaceAll("[?.,!\"':;()]", " ").split("\\s+"))
@@ -381,10 +400,10 @@ public class GeminiAiService {
                 
                 Câu hỏi của người dùng: "%s"
                 
-                QUY TẮC BẮT BUỘC (GUARDRAILS):
+                QUY TẮC BẮT BUỘC:
                 1. CHỈ trả lời nếu câu hỏi liên quan trực tiếp đến nội dung văn bản tài liệu ở trên hoặc liên quan đến việc tra cứu/sử dụng Thư viện số Đại học Nguyễn Trãi.
-                2. Nếu người dùng hỏi các kiến thức xã hội, địa lý, giải trí, thời tiết, toán học ngoài lề (ví dụ: "Việt Nam có bao nhiêu tỉnh thành?", "Hôm nay ăn gì?") hoặc bất kỳ chủ đề nào KHÔNG nằm trong tài liệu trên:
-                   BẮT BUỘC TỪ CHỐI LỊCH SỰ theo đúng mẫu câu sau và KHÔNG giải thích câu hỏi đó:
+                2. Nếu người dùng hỏi các chủ đề hoàn toàn KHÔNG nằm trong tài liệu trên:
+                   BẮT BUỘC từ chối lịch sự theo mẫu:
                    "Xin lỗi bạn, tôi là Trợ lý Học thuật của Thư viện số Trường Đại học Nguyễn Trãi. Câu hỏi của bạn nằm ngoài phạm vi nội dung của tài liệu '%s' và nghiệp vụ thư viện. Vui lòng chỉ đặt các câu hỏi xoay quanh nội dung chuyên môn của tài liệu này!"
                 """,
                 document.getTitle(),
@@ -394,129 +413,109 @@ public class GeminiAiService {
                 document.getTitle()
         );
 
-        Map<String, Object> requestBody = Map.of(
-                "contents", List.of(
-                        Map.of("parts", List.of(Map.of("text", prompt)))
-                )
-        );
-
-        RestClient restClient = RestClient.create();
-
-        for (String modelName : GEMINI_MODELS) {
-            String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/"
-                    + modelName + ":generateContent?key=" + apiKey.trim();
-            try {
-                String rawResponse = restClient.post()
-                        .uri(endpoint)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .body(requestBody)
-                        .retrieve()
-                        .body(String.class);
-
-                JsonNode rootNode = objectMapper.readTree(rawResponse);
-                String answer = rootNode.path("candidates").get(0)
-                        .path("content").path("parts").get(0)
-                        .path("text").asText().trim();
-
-                if (!answer.isBlank()) {
-                    return answer;
-                }
-            } catch (Exception ex) {
-                log.warn("===> Model {} bận khi trả lời câu hỏi: {}", modelName, ex.getMessage());
-            }
+        String answer = callGeminiApi(prompt, "Hỏi đáp PDF #" + documentId, 800, false);
+        if (answer != null && !answer.isBlank()) {
+            return answer;
         }
 
         return answerLocallyFromPdf(cleanPdfText, question, document);
     }
-    /**
-     * Thủ thư AI tư vấn & tìm kiếm tài liệu trên toàn bộ kho Thư viện số NTU
-     */
-    public Map<String, Object> chatWithLibraryAssistant(String userMessage) {
-        List<Document> allDocs = documentRepository.findAll();
 
-        // 1. Xây dựng danh mục tóm tắt toàn bộ kho sách hiện có để nạp vào ngữ cảnh cho Gemini
+    public Map<String, Object> chatWithLibraryAssistant(String userMessage) {
+        List<Document> allDocs = new ArrayList<>(documentRepository.findAll());
+
+        // Sắp xếp sẵn theo lượt đọc giảm dần để AI nhận diện ngay tài liệu nổi bật nhất
+        allDocs.sort((a, b) -> Integer.compare(
+                b.getViewCount() != null ? b.getViewCount() : 0,
+                a.getViewCount() != null ? a.getViewCount() : 0
+        ));
+
+        Map<Long, String> keywordsByDocId = new HashMap<>();
+        for (AiDocumentInsight insight : aiInsightRepository.findAll()) {
+            if (insight.getDocument() != null && insight.getExtractedKeywords() != null) {
+                keywordsByDocId.put(insight.getDocument().getId(), insight.getExtractedKeywords());
+            }
+        }
+
         StringBuilder catalogContext = new StringBuilder();
         for (Document doc : allDocs) {
-            String catName = doc.getCategory() != null ? doc.getCategory().getName() : "Chưa phân loại";
-            String accessLabel = "OPEN_ACCESS".equalsIgnoreCase(doc.getAccessType()) ? "Tài liệu Mở (Tải được PDF)" : "Bảo mật DRM";
-            String keywords = aiInsightRepository.findByDocumentId(doc.getId())
-                    .map(AiDocumentInsight::getExtractedKeywords)
-                    .orElse("");
+            String catName = doc.getCategory() != null ? doc.getCategory().getName() : "Chung";
+            String accessLabel = "OPEN_ACCESS".equalsIgnoreCase(doc.getAccessType()) ? "Mở" : "DRM";
+            int views = doc.getViewCount() != null ? doc.getViewCount() : 0;
+            String keywords = keywordsByDocId.getOrDefault(doc.getId(), "");
 
             catalogContext.append(String.format(
-                    "- [ID:%d] Tên: \"%s\" | Tác giả: %s | Khoa: %s | Năm: %s | Quyền: %s | Lượt đọc: %d | Từ khóa: %s\n",
-                    doc.getId(), doc.getTitle(), doc.getAuthor(), catName,
-                    doc.getPublishYear() != null ? doc.getPublishYear() : "N/A",
-                    accessLabel, doc.getViewCount() != null ? doc.getViewCount() : 0, keywords
+                    "[ID:%d] %s | TG:%s | Khoa:%s | Quyền:%s | Lượt đọc:%d | Từ khóa:%s\n",
+                    doc.getId(), doc.getTitle(), doc.getAuthor(), catName, accessLabel, views, keywords
             ));
         }
 
         String prompt = String.format("""
-                Bạn là Thủ thư AI của Thư viện số Trường Đại học Nguyễn Trãi (NTU).
-                Dưới đây là danh sách toàn bộ tài liệu hiện đang có trong kho thư viện:
-                ================ DANH MỤC KHO THƯ VIỆN ================
+                Bạn là Thủ thư AI của Thư viện số ĐH Nguyễn Trãi (NTU).
+                Kho tài liệu hiện có (đã xếp theo lượt đọc giảm dần):
                 %s
-                =======================================================
                 
-                Câu hỏi của người dùng: "%s"
+                Câu hỏi: "%s"
                 
-                QUY TẮC BẮT BUỘC:
-                1. CHỈ trả lời các câu hỏi liên quan đến việc tìm kiếm, gợi ý tài liệu trong danh mục trên hoặc hướng dẫn sử dụng Thư viện số NTU (tài liệu DRM, tài liệu Mở OER, cách đọc & hỏi đáp AI).
-                2. Khi gợi ý tài liệu, hãy nêu rõ Tên tài liệu, Tác giả, Khoa và lý do phù hợp. Nếu kho hiện chưa có tài liệu đúng chủ đề, hãy báo rõ và gợi ý người dùng chuyển sang tab "Học liệu Mở (OER)" để tra cứu thêm.
-                3. Nếu câu hỏi hoàn toàn ngoài lề (thời tiết, địa lý, giải trí, toán học không liên quan...), hãy từ chối lịch sự và nhắc người dùng chỉ hỏi về tài liệu và nghiệp vụ Thư viện số NTU.
-                4. Trả lời ngắn gọn, thân thiện, tối đa 150 từ bằng tiếng Việt.
+                Quy tắc:
+                - Trả lời ngắn gọn, tự nhiên, chính xác bằng tiếng Việt (tối đa 120 từ).
+                - Nếu hỏi kiến thức chung hoặc trò chuyện ngoài kho sách: trả lời bình thường và để "recommendedDocIds": [].
+                - Nếu tìm sách/giáo trình hoặc hỏi tài liệu đọc nhiều nhất: dựa vào danh sách và chỉ số "Lượt đọc" ở trên để tư vấn, đồng thời đưa tối đa 3 ID phù hợp nhất vào "recommendedDocIds".
+                - Trả về đúng cấu trúc JSON: {"reply": "...", "recommendedDocIds": []}
                 """,
-                catalogContext.length() > 0 ? catalogContext.toString() : "Kho hiện chưa có tài liệu nào.",
+                catalogContext.length() > 0 ? catalogContext.toString() : "Trống",
                 userMessage
         );
 
-        Map<String, Object> requestBody = Map.of(
-                "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt))))
-        );
-
-        RestClient restClient = RestClient.create();
+        String rawAiResponse = callGeminiApi(prompt, "Thủ thư AI", 1200, true);
         String aiReply = null;
+        List<Document> matchedDocs = new ArrayList<>();
 
-        for (String modelName : GEMINI_MODELS) {
-            String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/"
-                    + modelName + ":generateContent?key=" + apiKey.trim();
+        if (rawAiResponse != null && !rawAiResponse.isBlank()) {
+            String cleanedJson = rawAiResponse.replace("```json", "").replace("```", "").trim();
             try {
-                String rawResponse = restClient.post()
-                        .uri(endpoint)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .body(requestBody)
-                        .retrieve()
-                        .body(String.class);
-
-                JsonNode rootNode = objectMapper.readTree(rawResponse);
-                String text = rootNode.path("candidates").get(0)
-                        .path("content").path("parts").get(0)
-                        .path("text").asText().trim();
-
-                if (!text.isBlank()) {
-                    aiReply = text;
-                    break;
+                int firstBrace = cleanedJson.indexOf('{');
+                int lastBrace = cleanedJson.lastIndexOf('}');
+                if (firstBrace != -1 && lastBrace > firstBrace) {
+                    cleanedJson = cleanedJson.substring(firstBrace, lastBrace + 1);
                 }
-            } catch (Exception ex) {
-                log.warn("===> Model {} bận khi tư vấn thư viện: {}", modelName, ex.getMessage());
+
+                JsonNode root = objectMapper.readTree(cleanedJson);
+                aiReply = root.path("reply").asText("").trim();
+
+                Set<Long> recIds = new HashSet<>();
+                JsonNode idsNode = root.path("recommendedDocIds");
+                if (idsNode.isArray()) {
+                    for (JsonNode idItem : idsNode) {
+                        recIds.add(idItem.asLong());
+                    }
+                }
+
+                if (!recIds.isEmpty()) {
+                    matchedDocs = allDocs.stream()
+                            .filter(d -> recIds.contains(d.getId()))
+                            .limit(3)
+                            .collect(Collectors.toList());
+                }
+            } catch (Exception e) {
+                int replyIdx = cleanedJson.indexOf("\"reply\"");
+                if (replyIdx != -1) {
+                    int colonIdx = cleanedJson.indexOf(':', replyIdx);
+                    String extracted = cleanedJson.substring(colonIdx + 1)
+                            .replaceAll("^\\s*\"", "")
+                            .replaceAll("\"\\s*,?\\s*\"recommendedDocIds\".*$", "")
+                            .replaceAll("\"\\s*}?\\s*$", "")
+                            .trim();
+                    aiReply = extracted.isEmpty() ? null : extracted;
+                } else {
+                    aiReply = cleanedJson;
+                }
             }
         }
 
-        // Lọc các tài liệu khớp để hiển thị thành thẻ bấm mở đọc ngay trong khung chat
-        List<Document> matchedDocs = findMatchingDocumentsLocally(allDocs, userMessage);
-
-        // Nếu Gemini Cloud đang quá tải 503 -> kích hoạt phản hồi thông minh từ danh mục thật trong MySQL
         if (aiReply == null || aiReply.isBlank()) {
+            matchedDocs = findMatchingDocumentsLocally(allDocs, userMessage);
             aiReply = buildLocalLibraryReply(allDocs, matchedDocs, userMessage);
-        } else if (matchedDocs.isEmpty()) {
-            // Kiểm tra xem câu trả lời của Gemini có nhắc đích danh cuốn nào trong kho không
-            String lowerReply = aiReply.toLowerCase();
-            for (Document doc : allDocs) {
-                if (lowerReply.contains(doc.getTitle().toLowerCase())) {
-                    matchedDocs.add(doc);
-                }
-                if (matchedDocs.size() >= 3) break;
-            }
         }
 
         Map<String, Object> result = new HashMap<>();
@@ -528,7 +527,6 @@ public class GeminiAiService {
     private List<Document> findMatchingDocumentsLocally(List<Document> allDocs, String query) {
         String lowerQ = query.toLowerCase();
 
-        // Nếu hỏi sách đọc nhiều nhất / nổi bật
         if (lowerQ.contains("nhiều nhất") || lowerQ.contains("nổi bật") || lowerQ.contains("phổ biến") || lowerQ.contains("top")) {
             return allDocs.stream()
                     .sorted((a, b) -> Integer.compare(
@@ -538,7 +536,6 @@ public class GeminiAiService {
                     .collect(Collectors.toList());
         }
 
-        // Nếu hỏi danh sách tài liệu mở
         if (lowerQ.contains("tài liệu mở") || lowerQ.contains("miễn phí") || lowerQ.contains("tải về")) {
             return allDocs.stream()
                     .filter(d -> "OPEN_ACCESS".equalsIgnoreCase(d.getAccessType()))
@@ -546,17 +543,23 @@ public class GeminiAiService {
                     .collect(Collectors.toList());
         }
 
-        // Tìm khớp theo từ khóa chuyên môn trong tiêu đề, tác giả, khoa
-        List<String> keywords = Arrays.stream(lowerQ.replaceAll("[?.,!\"']", " ").split("\\s+"))
-                .filter(w -> w.length() > 1 && !VIETNAMESE_STOPWORDS.contains(w))
+        List<String> keywords = Arrays.stream(lowerQ.replaceAll("[?.,!\"'_\\-]", " ").split("\\s+"))
+                .filter(w -> w.length() > 2 && !VIETNAMESE_STOPWORDS.contains(w))
                 .collect(Collectors.toList());
 
         List<Document> matched = new ArrayList<>();
         for (Document doc : allDocs) {
             String searchable = (doc.getTitle() + " " + doc.getAuthor() + " "
-                    + (doc.getCategory() != null ? doc.getCategory().getName() : "")).toLowerCase();
+                    + (doc.getCategory() != null ? doc.getCategory().getName() : ""))
+                    .toLowerCase()
+                    .replace('_', ' ');
 
-            boolean hit = keywords.stream().anyMatch(searchable::contains);
+            boolean hit = keywords.stream().anyMatch(kw ->
+                    Pattern.compile("\\b" + Pattern.quote(kw) + "\\b", Pattern.UNICODE_CHARACTER_CLASS)
+                            .matcher(searchable)
+                            .find()
+            );
+
             if (hit) {
                 matched.add(doc);
             }
@@ -579,10 +582,10 @@ public class GeminiAiService {
         if (lowerQ.contains("sách") || lowerQ.contains("tài liệu") || lowerQ.contains("giáo trình")
                 || lowerQ.contains("đồ án") || lowerQ.contains("thư viện") || lowerQ.contains("gợi ý")) {
             return "Hiện kho Thư viện số NTU đang có " + allDocs.size() + " tài liệu học thuật. "
-                    + "Bạn hãy thử nhập tên chuyên ngành (VD: Công nghệ thông tin, Ngôn ngữ Anh) hoặc chuyển sang tab 'Học liệu Mở (OER)' để tra cứu thêm hàng triệu sách quốc tế miễn phí!";
+                    + "Bạn hãy thử nhập tên chuyên ngành (VD: Công nghệ thông tin, Tài chính ngân hàng) hoặc chuyển sang tab 'Học liệu Mở (OER)' để tra cứu thêm!";
         }
 
-        return "Xin lỗi bạn, mình là Thủ thư AI của Thư viện số Trường Đại học Nguyễn Trãi. "
-                + "Mình chỉ hỗ trợ tìm kiếm tài liệu, giáo trình và hướng dẫn sử dụng thư viện. Bạn đang cần tìm tài liệu về môn học hay chuyên ngành nào?";
+        return "Hiện kết nối tới máy chủ Gemini AI đang tạm gián đoạn (vui lòng kiểm tra cấu hình gemini.api.key). "
+                + "Trong lúc chờ kết nối lại, mình vẫn có thể hỗ trợ bạn tìm giáo trình, đồ án trong kho Thư viện số NTU!";
     }
 }

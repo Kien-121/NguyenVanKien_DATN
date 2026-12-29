@@ -16,6 +16,8 @@ import vn.edu.ntu.digital_library.repository.DocumentRepository;
 import vn.edu.ntu.digital_library.service.GeminiAiService;
 import vn.edu.ntu.digital_library.service.MinioService;
 import vn.edu.ntu.digital_library.service.ReadingSessionService;
+import vn.edu.ntu.digital_library.repository.BorrowRecordRepository;
+import vn.edu.ntu.digital_library.repository.SessionRepository;
 
 
 import java.io.InputStream;
@@ -35,6 +37,8 @@ public class DocumentController {
     private final DocumentFileRepository documentFileRepository;
     private final CategoryRepository categoryRepository;
     private final AiDocumentInsightRepository aiInsightRepository;
+    private final SessionRepository sessionRepository;
+    private final BorrowRecordRepository borrowRecordRepository;
     private final MinioService minioService;
     private final GeminiAiService geminiAiService;
     private final ReadingSessionService readingSessionService;
@@ -171,16 +175,41 @@ public class DocumentController {
         return ResponseEntity.ok(response);
     }
 
-    // 8. API Xóa tài liệu (Xóa đồng thời trên MinIO và MySQL)
+    // 8. API Xóa tài liệu (Xóa đồng thời dữ liệu liên quan trên MinIO và MySQL)
     @DeleteMapping("/{id}")
     @Transactional
     public ResponseEntity<?> deleteDocument(@PathVariable Long id) {
+        if (!documentRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        // 1. Xóa các phiên đọc (reading_sessions) đang tham chiếu tới tài liệu này
+        var sessions = sessionRepository.findAll().stream()
+                .filter(s -> s.getDocument() != null && id.equals(s.getDocument().getId()))
+                .toList();
+        sessionRepository.deleteAll(sessions);
+
+        // 2. Xóa các phiếu mượn (borrow_records) nếu có tham chiếu tới tài liệu này
+        var loans = borrowRecordRepository.findAll().stream()
+                .filter(l -> l.getDocument() != null && id.equals(l.getDocument().getId()))
+                .toList();
+        borrowRecordRepository.deleteAll(loans);
+
+        // 3. Xóa tệp PDF trên MinIO và bảng document_files (bỏ qua nếu file không còn trên MinIO)
         List<DocumentFile> files = documentFileRepository.findByDocumentId(id);
         for (DocumentFile f : files) {
-            minioService.deleteFile(f.getMinioObjectName());
+            try {
+                minioService.deleteFile(f.getMinioObjectName());
+            } catch (Exception ignored) {
+            }
             documentFileRepository.delete(f);
         }
+
+        // 4. Xóa bản tóm tắt AI nếu có
         aiInsightRepository.findByDocumentId(id).ifPresent(aiInsightRepository::delete);
+
+        // Đẩy các lệnh xóa bảng con xuống MySQL trước khi xóa bản ghi cha
+        documentRepository.flush();
         documentRepository.deleteById(id);
 
         return ResponseEntity.ok(Map.of("message", "Đã xóa tài liệu ID " + id + " thành công!"));
@@ -242,4 +271,5 @@ public class DocumentController {
         }
         return ResponseEntity.ok(geminiAiService.chatWithLibraryAssistant(message.trim()));
     }
+
 }

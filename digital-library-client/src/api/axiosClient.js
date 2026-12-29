@@ -60,7 +60,7 @@ export const libraryApi = {
     updateCategory: (id, data) => axiosClient.put(`/categories/${id}`, data),
     deleteCategory: (id) => axiosClient.delete(`/categories/${id}`),
 
-    // 13. Quản lý Phiếu mượn trả & Thống kê thư viện
+ // 13. Quản lý Phiếu mượn trả & Thống kê thư viện
     getAllLoans: () => axiosClient.get('/management/loans'),
     createLoan: (data) => axiosClient.post('/management/loans', data),
     returnLoan: (id) => axiosClient.put(`/management/loans/${id}/return`),
@@ -69,6 +69,7 @@ export const libraryApi = {
     getUserLoans: (userId) => axiosClient.get(`/management/loans/user/${userId}`),
     approveLoan: (id) => axiosClient.put(`/management/loans/${id}/approve`),
     requestReturnLoan: (id) => axiosClient.put(`/management/loans/${id}/request-return`),
+    rejectLoan: (id, reason) => axiosClient.put(`/management/loans/${id}/reject`, { reason }),
 };
 
 export default axiosClient;

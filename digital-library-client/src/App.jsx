@@ -76,24 +76,42 @@ export default function App() {
         file: null
     });
     const [uploading, setUploading] = useState(false);
+    // Hàm hỗ trợ lấy ngày định dạng YYYY-MM-DD
+    const getOffsetDateStr = (offsetDays = 0) => {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        return d.toISOString().split('T')[0];
+    };
+
     // State Modal Sinh viên gửi yêu cầu mượn sách
     const [borrowModalDoc, setBorrowModalDoc] = useState(null);
-    const [borrowDays, setBorrowDays] = useState(14);
+    const [borrowStartDate, setBorrowStartDate] = useState(() => getOffsetDateStr(0));
+    const [borrowEndDate, setBorrowEndDate] = useState(() => getOffsetDateStr(7));
     const [borrowNote, setBorrowNote] = useState('');
     const [sendingBorrow, setSendingBorrow] = useState(false);
+
+    // Tính số ngày mượn tự động để hiển thị cho độc giả xem trước
+    const calculatedBorrowDays = Math.round(
+        (new Date(borrowEndDate) - new Date(borrowStartDate)) / (1000 * 60 * 60 * 24)
+    );
 
     const handleSendBorrowRequest = async (e) => {
         e.preventDefault();
         if (!borrowModalDoc) return;
+        if (calculatedBorrowDays <= 0) {
+            alert('Ngày hẹn trả phải lớn hơn ngày bắt đầu mượn!');
+            return;
+        }
         setSendingBorrow(true);
         try {
             await libraryApi.requestLoan({
                 userId: currentUser.id,
                 documentId: borrowModalDoc.id,
-                days: borrowDays,
+                borrowDate: borrowStartDate,
+                dueDate: borrowEndDate,
                 note: borrowNote
             });
-            alert(`Đã gửi yêu cầu mượn "${borrowModalDoc.title}" thành công! Vui lòng theo dõi trạng thái tại mục "Phiếu mượn của tôi".`);
+            alert(`Đã gửi yêu cầu mượn "${borrowModalDoc.title}" (${calculatedBorrowDays} ngày) thành công!`);
             setBorrowModalDoc(null);
             setBorrowNote('');
         } catch (err) {
@@ -1488,6 +1506,7 @@ export default function App() {
                 </div>
             )}
             {/* MODAL SINH VIÊN GỬI YÊU CẦU MƯỢN SÁCH */}
+            {/* MODAL SINH VIÊN GỬI YÊU CẦU MƯỢN SÁCH */}
             {borrowModalDoc && (
                 <div className="modal d-block" style={{ backgroundColor: 'rgba(15, 23, 42, 0.65)', zIndex: 1055 }}>
                     <div className="modal-dialog modal-dialog-centered">
@@ -1502,16 +1521,51 @@ export default function App() {
                                 <div className="modal-body p-4">
                                     <div className="p-3 bg-light rounded-3 mb-3 border">
                                         <div className="fw-bold text-dark">{borrowModalDoc.title}</div>
-                                        <div className="small text-muted">Tác giả: {borrowModalDoc.author} • Độc giả: {currentUser.fullName} ({currentUser.userCode})</div>
+                                        <div className="small text-muted">
+                                            Tác giả: {borrowModalDoc.author} • Độc giả: {currentUser.fullName} ({currentUser.userCode})
+                                        </div>
                                     </div>
-                                    <div className="mb-3">
-                                        <label className="form-label small fw-bold">Thời hạn muốn mượn (ngày)</label>
-                                        <select className="form-select" value={borrowDays} onChange={e => setBorrowDays(Number(e.target.value))}>
-                                            <option value={7}>7 ngày (1 tuần)</option>
-                                            <option value={14}>14 ngày (2 tuần)</option>
-                                            <option value={30}>30 ngày (1 tháng - Nghiên cứu ĐATN)</option>
-                                        </select>
+
+                                    <div className="row g-3 mb-3">
+                                        <div className="col-6">
+                                            <label className="form-label small fw-bold">Ngày bắt đầu mượn (*)</label>
+                                            <input
+                                                type="date"
+                                                className="form-control"
+                                                min={getOffsetDateStr(0)}
+                                                required
+                                                value={borrowStartDate}
+                                                onChange={e => {
+                                                    const newStart = e.target.value;
+                                                    setBorrowStartDate(newStart);
+                                                    if (borrowEndDate <= newStart) {
+                                                        const nextDay = new Date(newStart);
+                                                        nextDay.setDate(nextDay.getDate() + 1);
+                                                        setBorrowEndDate(nextDay.toISOString().split('T')[0]);
+                                                    }
+                                                }}
+                                            />
+                                        </div>
+                                        <div className="col-6">
+                                            <label className="form-label small fw-bold">Ngày hẹn trả (*)</label>
+                                            <input
+                                                type="date"
+                                                className="form-control"
+                                                min={borrowStartDate || getOffsetDateStr(1)}
+                                                required
+                                                value={borrowEndDate}
+                                                onChange={e => setBorrowEndDate(e.target.value)}
+                                            />
+                                        </div>
+                                        <div className="col-12 mt-2">
+                                            <div className="small text-primary fw-semibold">
+                                                {calculatedBorrowDays > 0
+                                                    ? `📅 Tổng thời gian đăng ký mượn: ${calculatedBorrowDays} ngày`
+                                                    : '⚠️ Ngày hẹn trả phải sau ngày mượn'}
+                                            </div>
+                                        </div>
                                     </div>
+
                                     <div>
                                         <label className="form-label small fw-bold">Ghi chú gửi Thủ thư</label>
                                         <input
@@ -1523,9 +1577,20 @@ export default function App() {
                                         />
                                     </div>
                                 </div>
+
                                 <div className="modal-footer bg-light">
-                                    <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setBorrowModalDoc(null)}>Hủy</button>
-                                    <button type="submit" className="btn btn-warning btn-sm fw-bold text-dark px-4" disabled={sendingBorrow}>
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-secondary btn-sm"
+                                        onClick={() => setBorrowModalDoc(null)}
+                                    >
+                                        Hủy
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        className="btn btn-warning btn-sm fw-bold text-dark px-4"
+                                        disabled={sendingBorrow || calculatedBorrowDays <= 0}
+                                    >
                                         {sendingBorrow ? 'Đang gửi...' : 'Gửi yêu cầu mượn'}
                                     </button>
                                 </div>

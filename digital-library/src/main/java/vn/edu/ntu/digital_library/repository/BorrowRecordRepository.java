@@ -8,4 +8,5 @@ public interface BorrowRecordRepository extends JpaRepository<BorrowRecord, Long
     List<BorrowRecord> findAllByOrderByBorrowDateDesc();
     List<BorrowRecord> findByUserIdOrderByBorrowDateDesc(Long userId);
     long countByStatus(String status);
+    void deleteByDocumentId(Long documentId);
 }

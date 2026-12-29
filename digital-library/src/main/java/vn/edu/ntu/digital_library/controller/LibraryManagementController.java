@@ -13,6 +13,8 @@ import vn.edu.ntu.digital_library.repository.CategoryRepository;
 import vn.edu.ntu.digital_library.repository.DocumentRepository;
 import vn.edu.ntu.digital_library.repository.UserRepository;
 
+import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -46,7 +48,7 @@ public class LibraryManagementController {
         return records;
     }
 
-    // 2. Lập phiếu mượn tài liệu mới
+    // 2. Lập phiếu mượn tài liệu trực tiếp tại quầy
     @PostMapping("/loans")
     public ResponseEntity<?> createLoan(@RequestBody Map<String, Object> payload) {
         if (payload.get("userCode") == null || payload.get("documentId") == null) {
@@ -62,6 +64,11 @@ public class LibraryManagementController {
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy độc giả có mã: " + userCode));
         Document doc = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy tài liệu ID: " + documentId));
+
+        String errorMsg = validateBorrowEligibility(user, documentId);
+        if (errorMsg != null) {
+            return ResponseEntity.badRequest().body(Map.of("message", errorMsg));
+        }
 
         BorrowRecord record = BorrowRecord.builder()
                 .user(user)
@@ -100,8 +107,6 @@ public class LibraryManagementController {
                 .count();
         long drmCount = docs.size() - openAccessCount;
 
-        // Thống kê số lượng tài liệu theo từng chuyên ngành
-        // Thống kê số lượng tài liệu theo từng chuyên ngành
         var categoryStats = categories.stream().map(cat -> {
             long count = docs.stream()
                     .filter(d -> d.getCategory() != null && Objects.equals(d.getCategory().getId(), cat.getId()))
@@ -112,7 +117,6 @@ public class LibraryManagementController {
             return item;
         }).toList();
 
-        // Top 5 tài liệu có lượt đọc cao nhất
         List<Document> topDocuments = docs.stream()
                 .sorted((a, b) -> Integer.compare(
                         b.getViewCount() != null ? b.getViewCount() : 0,
@@ -136,12 +140,12 @@ public class LibraryManagementController {
 
         return ResponseEntity.ok(stats);
     }
-    // 5. Sinh viên / Giảng viên gửi yêu cầu mượn sách (Trạng thái: PENDING)
+
+    // 5. Sinh viên / Giảng viên gửi yêu cầu mượn sách theo ngày tự chọn (Trạng thái: PENDING)
     @PostMapping("/loans/request")
     public ResponseEntity<?> requestLoan(@RequestBody Map<String, Object> payload) {
         Long userId = Long.valueOf(payload.get("userId").toString());
         Long documentId = Long.valueOf(payload.get("documentId").toString());
-        int days = payload.get("days") != null ? Integer.parseInt(payload.get("days").toString()) : 14;
         String note = payload.get("note") != null ? payload.get("note").toString().trim() : "";
 
         User user = userRepository.findById(userId)
@@ -149,23 +153,42 @@ public class LibraryManagementController {
         Document doc = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy tài liệu!"));
 
-        // Kiểm tra xem độc giả đã có phiếu đang chờ duyệt hoặc đang mượn cuốn này chưa
-        boolean alreadyActive = borrowRecordRepository.findByUserIdOrderByBorrowDateDesc(userId).stream()
-                .anyMatch(r -> Objects.equals(r.getDocument().getId(), documentId)
-                        && List.of("PENDING", "BORROWED", "OVERDUE", "RETURN_REQUESTED").contains(r.getStatus()));
-
-        if (alreadyActive) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", "Bạn đã gửi yêu cầu hoặc đang mượn tài liệu này rồi!"));
+        String errorMsg = validateBorrowEligibility(user, documentId);
+        if (errorMsg != null) {
+            return ResponseEntity.badRequest().body(Map.of("message", errorMsg));
         }
+
+        LocalDateTime startDateTime;
+        LocalDateTime dueDateTime;
+
+        if (payload.get("borrowDate") != null && payload.get("dueDate") != null) {
+            LocalDate start = LocalDate.parse(payload.get("borrowDate").toString());
+            LocalDate end = LocalDate.parse(payload.get("dueDate").toString());
+
+            if (!end.isAfter(start)) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("message", "Ngày hẹn trả phải sau ngày bắt đầu mượn ít nhất 1 ngày!"));
+            }
+            startDateTime = start.atStartOfDay();
+            dueDateTime = end.atTime(23, 59, 59);
+        } else {
+            int days = payload.get("days") != null ? Integer.parseInt(payload.get("days").toString()) : 14;
+            startDateTime = LocalDateTime.now();
+            dueDateTime = LocalDateTime.now().plusDays(days);
+        }
+
+        long totalDays = Duration.between(
+                startDateTime.toLocalDate().atStartOfDay(),
+                dueDateTime.toLocalDate().atStartOfDay()
+        ).toDays();
 
         BorrowRecord record = BorrowRecord.builder()
                 .user(user)
                 .document(doc)
-                .borrowDate(LocalDateTime.now())
-                .dueDate(LocalDateTime.now().plusDays(days))
+                .borrowDate(startDateTime)
+                .dueDate(dueDateTime)
                 .status("PENDING")
-                .note(note.isEmpty() ? "Sinh viên đăng ký mượn trực tuyến (" + days + " ngày)" : note)
+                .note(note.isEmpty() ? "Độc giả đăng ký mượn trực tuyến (" + totalDays + " ngày)" : note)
                 .build();
 
         return ResponseEntity.ok(borrowRecordRepository.save(record));
@@ -182,11 +205,16 @@ public class LibraryManagementController {
     public ResponseEntity<?> approveLoan(@PathVariable Long id) {
         BorrowRecord record = borrowRecordRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy phiếu mượn ID: " + id));
-        long days = java.time.Duration.between(record.getBorrowDate(), record.getDueDate()).toDays();
-        if (days <= 0) days = 14;
 
-        record.setBorrowDate(LocalDateTime.now());
-        record.setDueDate(LocalDateTime.now().plusDays(days));
+        if (record.getDueDate() == null || !record.getDueDate().isAfter(LocalDateTime.now())) {
+            long days = (record.getBorrowDate() != null && record.getDueDate() != null)
+                    ? Duration.between(record.getBorrowDate(), record.getDueDate()).toDays()
+                    : 14;
+            if (days <= 0) days = 14;
+            record.setBorrowDate(LocalDateTime.now());
+            record.setDueDate(LocalDateTime.now().plusDays(days));
+        }
+
         record.setStatus("BORROWED");
         return ResponseEntity.ok(borrowRecordRepository.save(record));
     }
@@ -198,5 +226,80 @@ public class LibraryManagementController {
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy phiếu mượn ID: " + id));
         record.setStatus("RETURN_REQUESTED");
         return ResponseEntity.ok(borrowRecordRepository.save(record));
+    }
+
+    // 9. Thủ thư từ chối yêu cầu mượn kèm lý do (PENDING -> REJECTED)
+    @PutMapping("/loans/{id}/reject")
+    public ResponseEntity<?> rejectLoan(@PathVariable Long id,
+                                        @RequestBody(required = false) Map<String, String> payload) {
+        BorrowRecord record = borrowRecordRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy phiếu mượn ID: " + id));
+
+        if (!"PENDING".equals(record.getStatus())) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "Chỉ có thể từ chối các phiếu đang ở trạng thái chờ duyệt!"));
+        }
+
+        String reason = (payload != null && payload.get("reason") != null && !payload.get("reason").trim().isEmpty())
+                ? payload.get("reason").trim()
+                : "Không đáp ứng điều kiện mượn theo quy định của thư viện";
+
+        String oldNote = record.getNote();
+        String updatedNote = (oldNote != null && !oldNote.isEmpty())
+                ? "Từ chối: " + reason + " | Ghi chú ĐG: " + oldNote
+                : "Từ chối: " + reason;
+
+        record.setStatus("REJECTED");
+        record.setNote(updatedNote);
+        return ResponseEntity.ok(borrowRecordRepository.save(record));
+    }
+
+    // Hàm dùng chung kiểm tra điều kiện & hạn mức mượn sách của độc giả
+    private String validateBorrowEligibility(User user, Long documentId) {
+        if ("LOCKED".equalsIgnoreCase(user.getStatus())) {
+            return "Tài khoản độc giả hiện đang bị khóa, không thể mượn tài liệu!";
+        }
+
+        List<BorrowRecord> userRecords = borrowRecordRepository.findByUserIdOrderByBorrowDateDesc(user.getId());
+        LocalDateTime now = LocalDateTime.now();
+
+        // 1. Cập nhật trạng thái quá hạn mới nhất của độc giả trước khi kiểm tra
+        for (BorrowRecord r : userRecords) {
+            if ("BORROWED".equals(r.getStatus()) && r.getDueDate() != null && r.getDueDate().isBefore(now)) {
+                r.setStatus("OVERDUE");
+                borrowRecordRepository.save(r);
+            }
+        }
+
+        // 2. Chặn mượn nếu đang giữ tài liệu quá hạn
+        long overdueCount = userRecords.stream()
+                .filter(r -> "OVERDUE".equals(r.getStatus()))
+                .count();
+        if (overdueCount > 0) {
+            return "Độc giả đang có " + overdueCount + " tài liệu quá hạn chưa hoàn trả. Vui lòng trả sách quá hạn trước khi mượn thêm!";
+        }
+
+        // 3. Chặn mượn trùng cuốn đang chờ duyệt hoặc đang mượn
+        List<String> activeStatuses = List.of("PENDING", "BORROWED", "OVERDUE", "RETURN_REQUESTED");
+        boolean alreadyActive = userRecords.stream()
+                .anyMatch(r -> r.getDocument() != null
+                        && Objects.equals(r.getDocument().getId(), documentId)
+                        && activeStatuses.contains(r.getStatus()));
+        if (alreadyActive) {
+            return "Độc giả đã gửi yêu cầu hoặc đang mượn tài liệu này rồi!";
+        }
+
+        // 4. Kiểm tra hạn mức số lượng mượn tối đa cùng lúc (Sinh viên: 3 cuốn, Giảng viên: 5 cuốn)
+        int maxQuota = "LECTURER".equalsIgnoreCase(user.getRole()) ? 5 : 3;
+        long currentActiveCount = userRecords.stream()
+                .filter(r -> activeStatuses.contains(r.getStatus()))
+                .count();
+
+        if (currentActiveCount >= maxQuota) {
+            return "Đã đạt giới hạn mượn tối đa (" + currentActiveCount + "/" + maxQuota
+                    + " tài liệu cùng lúc). Vui lòng hoàn trả bớt tài liệu trước khi mượn thêm!";
+        }
+
+        return null;
     }
 }

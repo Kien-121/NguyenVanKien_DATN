@@ -1,0 +1,767 @@
+<svg host="65bd71144e" xmlns="http://www.w3.org/2000/svg" style="background: transparent; background-color: transparent; color-scheme: light;" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="948px" height="1239px" viewBox="0 0 948 1239" id="ge-svg-SOj_ZH5-rASJa70No9a5" content="&lt;mxfile&gt;&lt;diagram id=&quot;u7M663l_2kYMzk8-FnuO&quot; name=&quot;Page-1&quot;&gt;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&lt;/diagram&gt;&lt;/mxfile&gt;">
+    <style type="text/css">
+        @supports (color: light-dark(#000, #fff)) { #ge-svg-SOj_ZH5-rASJa70No9a5 { --ge-adaptive-bg: light-dark(#ffffff, var(--ge-dark-color, #121212)); } }
+    </style>
+    <defs/>
+    <g>
+        <g data-cell-id="0">
+            <g data-cell-id="1">
+                <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-1">
+                    <g/>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-2">
+                        <g>
+                            <path d="M 219 40 L 219 17.5 Q 219 10 211.5 10 L 17.5 10 Q 10 10 10 17.5 L 10 40" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 10 40 L 10 1221.5 Q 10 1229 17.5 1229 L 211.5 1229 Q 219 1229 219 1221.5 L 219 40" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-miterlimit="10" pointer-events="none" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 10 40 L 219 40" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-miterlimit="10" pointer-events="none" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 25px; margin-left: 115px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                                <div style="display: inline-block; font-size: 16px; font-family: 'Segoe UI'; color: light-dark(#000000, #ededed); line-height: 1.2; pointer-events: all; font-weight: bold; white-space: nowrap; ">
+                                                    Độc giả
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="115" y="30" fill="#000000" font-family="'Segoe UI'" font-size="16px" text-anchor="middle" font-weight="bold" style="fill: light-dark(rgb(0, 0, 0), rgb(237, 237, 237));">
+                                        Độc giả
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-3">
+                        <g>
+                            <path d="M 669 40 L 669 17.5 Q 669 10 661.5 10 L 226.5 10 Q 219 10 219 17.5 L 219 40" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 219 40 L 219 1221.5 Q 219 1229 226.5 1229 L 661.5 1229 Q 669 1229 669 1221.5 L 669 40" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-miterlimit="10" pointer-events="none" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 219 40 L 669 40" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-miterlimit="10" pointer-events="none" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 25px; margin-left: 444px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                                <div style="display: inline-block; font-size: 16px; font-family: 'Segoe UI'; color: light-dark(#000000, #ededed); line-height: 1.2; pointer-events: all; font-weight: bold; white-space: nowrap; ">
+                                                    Hệ thống Thư viện số
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="444" y="30" fill="#000000" font-family="'Segoe UI'" font-size="16px" text-anchor="middle" font-weight="bold" style="fill: light-dark(rgb(0, 0, 0), rgb(237, 237, 237));">
+                                        Hệ thống Thư viện số
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-4">
+                        <g>
+                            <path d="M 938 40 L 938 17.5 Q 938 10 930.5 10 L 676.5 10 Q 669 10 669 17.5 L 669 40" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 669 40 L 669 1221.5 Q 669 1229 676.5 1229 L 930.5 1229 Q 938 1229 938 1221.5 L 938 40" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-miterlimit="10" pointer-events="none" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 669 40 L 938 40" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-miterlimit="10" pointer-events="none" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 25px; margin-left: 804px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                                <div style="display: inline-block; font-size: 16px; font-family: 'Segoe UI'; color: light-dark(#000000, #ededed); line-height: 1.2; pointer-events: all; font-weight: bold; white-space: nowrap; ">
+                                                    Thủ thư
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="804" y="30" fill="#000000" font-family="'Segoe UI'" font-size="16px" text-anchor="middle" font-weight="bold" style="fill: light-dark(rgb(0, 0, 0), rgb(237, 237, 237));">
+                                        Thủ thư
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-5">
+                        <g transform="translate(0.5,0.5)">
+                            <ellipse cx="115.5" cy="50" rx="10" ry="10" fill="#222222" stroke="#222222" pointer-events="all" style="fill: light-dark(rgb(34, 34, 34), rgb(208, 208, 208)); stroke: light-dark(rgb(34, 34, 34), rgb(208, 208, 208));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-6">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 115.5 60 L 115.5 72.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 115.5 78.88 L 111 69.88 L 115.5 72.13 L 120 69.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-7">
+                        <g transform="translate(0.5,0.5)">
+                            <rect x="21" y="80" width="189" height="48" rx="7.5" ry="7.5" fill="#87ceeb" stroke="#2b6cb0" stroke-width="0.5" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 179px; height: 1px; padding-top: 104px; margin-left: 31px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 12px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Tìm kiếm sách vật lý và nhấn
+                                                    <br/>
+                                                    "Đặt mượn sách cứng"
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="31" y="101" fill="#0F172A" font-family="'Segoe UI'" font-size="12px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        <tspan x="31" y="101">
+                                            Tìm kiếm sách vật lý và nhấn
+                                        </tspan>
+                                        <tspan x="31" y="115">
+                                            "Đặt mượn sách cứng"
+                                        </tspan>
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-8">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 115.5 128 L 115.5 133 L 427 133 L 427 140.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 427 146.88 L 422.5 137.88 L 427 140.13 L 431.5 137.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-9">
+                        <g transform="translate(0.5,0.5)">
+                            <rect x="302" y="148" width="250" height="48" rx="7.5" ry="7.5" fill="#87ceeb" stroke="#2b6cb0" stroke-width="0.5" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 240px; height: 1px; padding-top: 172px; margin-left: 312px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 12px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Kiểm tra điều kiện mượn
+                                                    <br/>
+                                                    (Số sách đang giữ, nợ quá hạn, tồn kho)
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="312" y="169" fill="#0F172A" font-family="'Segoe UI'" font-size="12px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        <tspan x="312" y="169">
+                                            Kiểm tra điều kiện mượn
+                                        </tspan>
+                                        <tspan x="312" y="183">
+                                            (Số sách đang giữ, nợ quá hạn, tồn kho)
+                                        </tspan>
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-10">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 427 196 L 427 208.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 427 214.88 L 422.5 205.88 L 427 208.13 L 431.5 205.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-11">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 378.63 222 L 387.72 218.62 Q 394.75 216 402.25 216 L 451.75 216 Q 459.25 216 466.28 218.62 L 484.47 225.38 Q 491.5 228 484.47 230.62 L 466.28 237.38 Q 459.25 240 451.75 240 L 402.25 240 Q 394.75 240 387.72 237.38 L 369.53 230.62 Q 362.5 228 369.53 225.38 Z" fill="#87ceeb" stroke="#2b6cb0" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 127px; height: 1px; padding-top: 228px; margin-left: 364px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 11px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Đủ điều kiện mượn?
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="427" y="231" fill="#0F172A" font-family="'Segoe UI'" font-size="11px" text-anchor="middle" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        Đủ điều kiện mượn?
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-12">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 362.5 228 L 312 228 L 312 242.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 312 248.88 L 307.5 239.88 L 312 242.13 L 316.5 239.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                        <g>
+                            <g fill="#0F172A" font-family="'Segoe UI'" text-anchor="end" font-size="11px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                <rect fill="#ffffff" stroke="none" x="309" y="213" width="53" height="14" stroke-width="0" style="fill: var(--ge-adaptive-bg, #ffffff);"/>
+                                <text x="360.5" y="223">
+                                    Không đạt
+                                </text>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-13">
+                        <g transform="translate(0.5,0.5)">
+                            <rect x="224.5" y="250" width="175" height="48" rx="7.5" ry="7.5" fill="#87ceeb" stroke="#2b6cb0" stroke-width="0.5" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 165px; height: 1px; padding-top: 274px; margin-left: 235px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 12px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Hiển thị thông báo từ chối
+                                                    <br/>
+                                                    và nêu rõ lý do
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="235" y="271" fill="#0F172A" font-family="'Segoe UI'" font-size="12px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        <tspan x="235" y="271">
+                                            Hiển thị thông báo từ chối
+                                        </tspan>
+                                        <tspan x="235" y="285">
+                                            và nêu rõ lý do
+                                        </tspan>
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-14">
+                        <g transform="translate(0.5,0.5)">
+                            <ellipse cx="312" cy="329" rx="7" ry="7" fill="#222222" stroke="#222222" pointer-events="all" style="fill: light-dark(rgb(34, 34, 34), rgb(208, 208, 208)); stroke: light-dark(rgb(34, 34, 34), rgb(208, 208, 208));"/>
+                            <ellipse cx="312" cy="329" rx="11" ry="11" fill="none" stroke="#222222" pointer-events="all" style="stroke: light-dark(rgb(34, 34, 34), rgb(208, 208, 208));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-15">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 312 298 L 312 310.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 312 316.88 L 307.5 307.88 L 312 310.13 L 316.5 307.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-16">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 491.5 228 L 542 228 L 542 242.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 542 248.88 L 537.5 239.88 L 542 242.13 L 546.5 239.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                        <g>
+                            <g fill="#0F172A" font-family="'Segoe UI'" text-anchor="start" font-size="11px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                <rect fill="#ffffff" stroke="none" x="493" y="213" width="59" height="14" stroke-width="0" style="fill: var(--ge-adaptive-bg, #ffffff);"/>
+                                <text x="493.5" y="223">
+                                    Đạt yêu cầu
+                                </text>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-17">
+                        <g transform="translate(0.5,0.5)">
+                            <rect x="419.5" y="250" width="245" height="48" rx="7.5" ry="7.5" fill="#87ceeb" stroke="#2b6cb0" stroke-width="0.5" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 235px; height: 1px; padding-top: 274px; margin-left: 430px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 12px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Tạo phiếu mượn (Trạng thái: PENDING)
+                                                    <br/>
+                                                    &amp; Tạm giữ sách trong kho
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="430" y="271" fill="#0F172A" font-family="'Segoe UI'" font-size="12px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        <tspan x="430" y="271">
+                                            Tạo phiếu mượn (Trạng thái: PENDING)
+                                        </tspan>
+                                        <tspan x="430" y="285">
+                                            &amp; Tạm giữ sách trong kho
+                                        </tspan>
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-18">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 542 298 L 542 345 L 115.5 345 L 115.5 352.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 115.5 358.88 L 111 349.88 L 115.5 352.13 L 120 349.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-19">
+                        <g transform="translate(0.5,0.5)">
+                            <rect x="28.5" y="360" width="174" height="48" rx="7.5" ry="7.5" fill="#87ceeb" stroke="#2b6cb0" stroke-width="0.5" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 164px; height: 1px; padding-top: 384px; margin-left: 39px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 12px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Nhận mã phiếu mượn và
+                                                    <br/>
+                                                    đến quầy thư viện lấy sách
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="39" y="381" fill="#0F172A" font-family="'Segoe UI'" font-size="12px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        <tspan x="39" y="381">
+                                            Nhận mã phiếu mượn và
+                                        </tspan>
+                                        <tspan x="39" y="395">
+                                            đến quầy thư viện lấy sách
+                                        </tspan>
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-20">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 115.5 408 L 115.5 413 L 804.5 413 L 804.5 420.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 804.5 426.88 L 800 417.88 L 804.5 420.13 L 809 417.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-21">
+                        <g transform="translate(0.5,0.5)">
+                            <rect x="675" y="428" width="259" height="48" rx="7.5" ry="7.5" fill="#87ceeb" stroke="#2b6cb0" stroke-width="0.5" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 249px; height: 1px; padding-top: 452px; margin-left: 685px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 12px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Tra cứu mã phiếu mượn,
+                                                    <br/>
+                                                    kiểm tra sách thực tế và giao cho Độc giả
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="685" y="449" fill="#0F172A" font-family="'Segoe UI'" font-size="12px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        <tspan x="685" y="449">
+                                            Tra cứu mã phiếu mượn,
+                                        </tspan>
+                                        <tspan x="685" y="463">
+                                            kiểm tra sách thực tế và giao cho Độc giả
+                                        </tspan>
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-22">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 804.5 476 L 804.5 488.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 804.5 494.88 L 800 485.88 L 804.5 488.13 L 809 485.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-23">
+                        <g transform="translate(0.5,0.5)">
+                            <rect x="717" y="496" width="175" height="34" rx="7.5" ry="7.5" fill="#87ceeb" stroke="#2b6cb0" stroke-width="0.5" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 165px; height: 1px; padding-top: 513px; margin-left: 727px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 12px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Nhấn "Xác nhận giao sách"
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="727" y="517" fill="#0F172A" font-family="'Segoe UI'" font-size="12px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        Nhấn "Xác nhận giao sách"
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-24">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 804.5 530 L 804.5 535 L 427 535 L 427 542.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 427 548.88 L 422.5 539.88 L 427 542.13 L 431.5 539.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-25">
+                        <g transform="translate(0.5,0.5)">
+                            <rect x="291" y="550" width="272" height="48" rx="7.5" ry="7.5" fill="#87ceeb" stroke="#2b6cb0" stroke-width="0.5" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 262px; height: 1px; padding-top: 574px; margin-left: 301px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 12px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Cập nhật trạng thái phiếu sang BORROWED
+                                                    <br/>
+                                                    &amp; Ghi nhận ngày mượn, ngày hẹn trả
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="301" y="571" fill="#0F172A" font-family="'Segoe UI'" font-size="12px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        <tspan x="301" y="571">
+                                            Cập nhật trạng thái phiếu sang BORROWED
+                                        </tspan>
+                                        <tspan x="301" y="585">
+                                            &amp; Ghi nhận ngày mượn, ngày hẹn trả
+                                        </tspan>
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-26">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 427 598 L 427 603 L 115.5 603 L 115.5 610.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 115.5 616.88 L 111 607.88 L 115.5 610.13 L 120 607.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-27">
+                        <g transform="translate(0.5,0.5)">
+                            <rect x="16" y="618" width="199" height="48" rx="7.5" ry="7.5" fill="#87ceeb" stroke="#2b6cb0" stroke-width="0.5" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 189px; height: 1px; padding-top: 642px; margin-left: 26px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 12px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Sử dụng sách và nhấn
+                                                    <br/>
+                                                    "Yêu cầu trả sách" khi hoàn trả
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="26" y="639" fill="#0F172A" font-family="'Segoe UI'" font-size="12px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        <tspan x="26" y="639">
+                                            Sử dụng sách và nhấn
+                                        </tspan>
+                                        <tspan x="26" y="653">
+                                            "Yêu cầu trả sách" khi hoàn trả
+                                        </tspan>
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-28">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 115.5 666 L 115.5 671 L 427 671 L 427 678.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 427 684.88 L 422.5 675.88 L 427 678.13 L 431.5 675.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-29">
+                        <g transform="translate(0.5,0.5)">
+                            <rect x="269" y="686" width="316" height="48" rx="7.5" ry="7.5" fill="#87ceeb" stroke="#2b6cb0" stroke-width="0.5" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 306px; height: 1px; padding-top: 710px; margin-left: 279px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 12px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Chuyển trạng thái phiếu sang RETURN_REQUESTED
+                                                    <br/>
+                                                    &amp; Thông báo chờ Thủ thư tiếp nhận
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="279" y="707" fill="#0F172A" font-family="'Segoe UI'" font-size="12px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        <tspan x="279" y="707">
+                                            Chuyển trạng thái phiếu sang RETURN_REQUESTED
+                                        </tspan>
+                                        <tspan x="279" y="721">
+                                            &amp; Thông báo chờ Thủ thư tiếp nhận
+                                        </tspan>
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-30">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 427 734 L 427 739 L 115.5 739 L 115.5 746.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 115.5 752.88 L 111 743.88 L 115.5 746.13 L 120 743.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-31">
+                        <g transform="translate(0.5,0.5)">
+                            <rect x="31" y="754" width="169" height="48" rx="7.5" ry="7.5" fill="#87ceeb" stroke="#2b6cb0" stroke-width="0.5" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 159px; height: 1px; padding-top: 778px; margin-left: 41px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 12px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Mang sách bản cứng đến
+                                                    <br/>
+                                                    quầy thư viện để hoàn trả
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="41" y="775" fill="#0F172A" font-family="'Segoe UI'" font-size="12px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        <tspan x="41" y="775">
+                                            Mang sách bản cứng đến
+                                        </tspan>
+                                        <tspan x="41" y="789">
+                                            quầy thư viện để hoàn trả
+                                        </tspan>
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-32">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 115.5 802 L 115.5 807 L 804.5 807 L 804.5 814.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 804.5 820.88 L 800 811.88 L 804.5 814.13 L 809 811.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-33">
+                        <g transform="translate(0.5,0.5)">
+                            <rect x="696.5" y="822" width="216" height="48" rx="7.5" ry="7.5" fill="#87ceeb" stroke="#2b6cb0" stroke-width="0.5" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 206px; height: 1px; padding-top: 846px; margin-left: 707px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 12px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Nhận lại sách, kiểm tra tình trạng
+                                                    <br/>
+                                                    và nhấn "Xác nhận trả sách"
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="707" y="843" fill="#0F172A" font-family="'Segoe UI'" font-size="12px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        <tspan x="707" y="843">
+                                            Nhận lại sách, kiểm tra tình trạng
+                                        </tspan>
+                                        <tspan x="707" y="857">
+                                            và nhấn "Xác nhận trả sách"
+                                        </tspan>
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-34">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 804.5 870 L 804.5 875 L 427 875 L 427 882.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 427 888.88 L 422.5 879.88 L 427 882.13 L 431.5 879.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-35">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 353.5 896 L 370.72 891.78 Q 378 890 385.5 890 L 468.5 890 Q 476 890 483.28 891.78 L 517.72 900.22 Q 525 902 517.72 903.78 L 483.28 912.22 Q 476 914 468.5 914 L 385.5 914 Q 378 914 370.72 912.22 L 336.28 903.78 Q 329 902 336.28 900.22 Z" fill="#87ceeb" stroke="#2b6cb0" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 194px; height: 1px; padding-top: 902px; margin-left: 330px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 11px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Trả sách quá hạn hoặc hư hỏng?
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="427" y="905" fill="#0F172A" font-family="'Segoe UI'" font-size="11px" text-anchor="middle" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        Trả sách quá hạn hoặc hư hỏng?
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-36">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 427 914 L 427 930.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 427 936.88 L 422.5 927.88 L 427 930.13 L 431.5 927.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                        <g>
+                            <g fill="#0F172A" font-family="'Segoe UI'" text-anchor="start" font-size="11px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                <rect fill="#ffffff" stroke="none" x="431" y="916" width="57" height="14" stroke-width="0" style="fill: var(--ge-adaptive-bg, #ffffff);"/>
+                                <text x="431" y="925">
+                                    Có vi phạm
+                                </text>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-37">
+                        <g transform="translate(0.5,0.5)">
+                            <rect x="310" y="938" width="234" height="48" rx="7.5" ry="7.5" fill="#87ceeb" stroke="#2b6cb0" stroke-width="0.5" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 224px; height: 1px; padding-top: 962px; margin-left: 320px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 12px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Tự động tính phí phạt theo quy định
+                                                    <br/>
+                                                    &amp; Ghi nhận biên bản phạt
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="320" y="959" fill="#0F172A" font-family="'Segoe UI'" font-size="12px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        <tspan x="320" y="959">
+                                            Tự động tính phí phạt theo quy định
+                                        </tspan>
+                                        <tspan x="320" y="973">
+                                            &amp; Ghi nhận biên bản phạt
+                                        </tspan>
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-38">
+                        <g transform="translate(0.5,0.5)">
+                            <rect x="720.5" y="1021" width="168" height="48" rx="7.5" ry="7.5" fill="#87ceeb" stroke="#2b6cb0" stroke-width="0.5" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 158px; height: 1px; padding-top: 1045px; margin-left: 731px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 12px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Thu phí phạt và xác nhận
+                                                    <br/>
+                                                    hoàn tất thanh toán
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="731" y="1042" fill="#0F172A" font-family="'Segoe UI'" font-size="12px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        <tspan x="731" y="1042">
+                                            Thu phí phạt và xác nhận
+                                        </tspan>
+                                        <tspan x="731" y="1056">
+                                            hoàn tất thanh toán
+                                        </tspan>
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-39">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 427 986 L 427 1006 L 804.5 1006 L 804.5 1013.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 804.5 1019.88 L 800 1010.88 L 804.5 1013.13 L 809 1010.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-40">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 329 902 L 300 902 L 300 1101 L 407.13 1101" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 413.88 1101 L 404.88 1105.5 L 407.13 1101 L 404.88 1096.5 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                        <g>
+                            <g fill="#0F172A" font-family="'Segoe UI'" text-anchor="end" font-size="11px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                <rect fill="#ffffff" stroke="none" x="206" y="887" width="123" height="14" stroke-width="0" style="fill: var(--ge-adaptive-bg, #ffffff);"/>
+                                <text x="327" y="897">
+                                    Đúng hạn &amp; Nguyên vẹn
+                                </text>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-41">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 421 1095 L 424 1092 Q 427 1089 432.3 1094.3 L 435.65 1097.65 Q 439 1101 433.7 1106.3 L 430.35 1109.65 Q 427 1113 421.7 1107.7 L 418.35 1104.35 Q 415 1101 418 1098 Z" fill="#87ceeb" stroke="#2b6cb0" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-42">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 804.5 1069 L 804.5 1101 L 446.87 1101" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 440.12 1101 L 449.12 1096.5 L 446.87 1101 L 449.12 1105.5 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-43">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 427 1113 L 427 1125.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 427 1131.88 L 422.5 1122.88 L 427 1125.13 L 431.5 1122.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-44">
+                        <g transform="translate(0.5,0.5)">
+                            <rect x="292" y="1133" width="270" height="48" rx="7.5" ry="7.5" fill="#87ceeb" stroke="#2b6cb0" stroke-width="0.5" pointer-events="all" style="fill: light-dark(rgb(135, 206, 235), rgb(21, 82, 107)); stroke: light-dark(rgb(43, 108, 176), rgb(103, 159, 217));"/>
+                        </g>
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 260px; height: 1px; padding-top: 1157px; margin-left: 302px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #0F172A; ">
+                                                <div style="display: inline-block; font-size: 12px; font-family: 'Segoe UI'; color: light-dark(#0F172A, #d3daea); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                    Cập nhật trạng thái phiếu sang RETURNED
+                                                    <br/>
+                                                    &amp; Cộng lại số lượng sách khả dụng vào kho
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="302" y="1154" fill="#0F172A" font-family="'Segoe UI'" font-size="12px" style="fill: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));">
+                                        <tspan x="302" y="1154">
+                                            Cập nhật trạng thái phiếu sang RETURNED
+                                        </tspan>
+                                        <tspan x="302" y="1168">
+                                            &amp; Cộng lại số lượng sách khả dụng vào kho
+                                        </tspan>
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-45">
+                        <g transform="translate(0.5,0.5)">
+                            <path d="M 427 1181 L 427 1193.13" fill="none" stroke="#1e293b" stroke-miterlimit="10" pointer-events="stroke" style="stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                            <path d="M 427 1199.88 L 422.5 1190.88 L 427 1193.13 L 431.5 1190.88 Z" fill="#1e293b" stroke="#1e293b" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(rgb(30, 41, 59), rgb(195, 204, 220)); stroke: light-dark(rgb(30, 41, 59), rgb(195, 204, 220));"/>
+                        </g>
+                    </g>
+                    <g data-cell-id="eQIjFCcD3-P7OEsNggQJ-46">
+                        <g transform="translate(0.5,0.5)">
+                            <ellipse cx="427" cy="1212" rx="7" ry="7" fill="#222222" stroke="#222222" pointer-events="all" style="fill: light-dark(rgb(34, 34, 34), rgb(208, 208, 208)); stroke: light-dark(rgb(34, 34, 34), rgb(208, 208, 208));"/>
+                            <ellipse cx="427" cy="1212" rx="11" ry="11" fill="none" stroke="#222222" pointer-events="all" style="stroke: light-dark(rgb(34, 34, 34), rgb(208, 208, 208));"/>
+                        </g>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+    <switch>
+        <g requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility"/>
+        <a transform="translate(0,-5)" xlink:href="https://www.drawio.com/doc/faq/svg-export-text-problems" target="_blank">
+            <text text-anchor="middle" font-size="10px" x="50%" y="100%">
+                Text is not SVG - cannot display
+            </text>
+        </a>
+    </switch>
+</svg>

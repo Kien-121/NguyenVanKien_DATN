@@ -3,8 +3,15 @@ import { libraryApi } from '../api/axiosClient';
 import {
     BarChart3, BookCheck, Clock, AlertTriangle,
     PlusCircle, CheckCircle2, Users, Eye, BookOpen,
-    Hourglass, RotateCcw, Check
+    Hourglass, RotateCcw, Check, XCircle
 } from 'lucide-react';
+
+const QUICK_REJECT_REASONS = [
+    'Tài liệu bản cứng hiện đã hết tại kho lưu trữ',
+    'Độc giả đang có phiếu mượn quá hạn chưa hoàn trả',
+    'Tài liệu chỉ phục vụ đọc tại chỗ hoặc bản số DRM',
+    'Thông tin đăng ký mượn chưa hợp lệ'
+];
 
 export default function LoanAndStatsManager({ documents }) {
     const [stats, setStats] = useState(null);
@@ -17,6 +24,11 @@ export default function LoanAndStatsManager({ documents }) {
         note: ''
     });
     const [submitting, setSubmitting] = useState(false);
+
+    // State Modal Từ chối phiếu mượn
+    const [rejectModalLoan, setRejectModalLoan] = useState(null);
+    const [rejectReason, setRejectReason] = useState('');
+    const [rejecting, setRejecting] = useState(false);
 
     const loadData = async () => {
         try {
@@ -67,6 +79,26 @@ export default function LoanAndStatsManager({ documents }) {
         }
     };
 
+    const handleConfirmReject = async (e) => {
+        e.preventDefault();
+        if (!rejectModalLoan) return;
+        if (!rejectReason.trim()) {
+            alert('Vui lòng nhập hoặc chọn lý do từ chối!');
+            return;
+        }
+        setRejecting(true);
+        try {
+            await libraryApi.rejectLoan(rejectModalLoan.id, rejectReason.trim());
+            setRejectModalLoan(null);
+            setRejectReason('');
+            await loadData();
+        } catch (err) {
+            alert('Lỗi từ chối phiếu mượn: ' + (err.response?.data?.message || err.message));
+        } finally {
+            setRejecting(false);
+        }
+    };
+
     const handleReturnLoan = async (loanId) => {
         if (!window.confirm('Xác nhận độc giả đã hoàn trả tài liệu này?')) return;
         try {
@@ -79,6 +111,7 @@ export default function LoanAndStatsManager({ documents }) {
 
     const pendingCount = loans.filter(l => l.status === 'PENDING').length;
     const returnReqCount = loans.filter(l => l.status === 'RETURN_REQUESTED').length;
+    const rejectedCount = loans.filter(l => l.status === 'REJECTED').length;
     const filteredLoans = loans.filter(l => filterStatus === 'ALL' || l.status === filterStatus);
     const maxCategoryCount = stats?.categoryStats?.reduce((max, c) => Math.max(max, c.documentCount), 1) || 1;
 
@@ -264,7 +297,8 @@ export default function LoanAndStatsManager({ documents }) {
                                     { key: 'BORROWED', label: 'Đang mượn' },
                                     { key: 'RETURN_REQUESTED', label: `Yêu cầu trả (${returnReqCount})` },
                                     { key: 'OVERDUE', label: 'Quá hạn' },
-                                    { key: 'RETURNED', label: 'Đã trả' }
+                                    { key: 'RETURNED', label: 'Đã trả' },
+                                    { key: 'REJECTED', label: `Từ chối (${rejectedCount})` }
                                 ].map(tab => (
                                     <button
                                         key={tab.key}
@@ -283,7 +317,7 @@ export default function LoanAndStatsManager({ documents }) {
                                 <thead className="table-light">
                                     <tr>
                                         <th>Độc giả</th>
-                                        <th>Tài liệu</th>
+                                        <th>Tài liệu & Lý do/Ghi chú</th>
                                         <th>Hạn trả</th>
                                         <th>Trạng thái</th>
                                         <th className="text-end">Thao tác</th>
@@ -302,7 +336,14 @@ export default function LoanAndStatsManager({ documents }) {
                                             </td>
                                             <td>
                                                 <div className="fw-semibold">{loan.document?.title}</div>
-                                                {loan.note && <div className="text-muted fst-italic" style={{ fontSize: '11px' }}>{loan.note}</div>}
+                                                {loan.note && (
+                                                    <div
+                                                        className={`fst-italic ${loan.status === 'REJECTED' ? 'text-danger fw-semibold' : 'text-muted'}`}
+                                                        style={{ fontSize: '11px' }}
+                                                    >
+                                                        {loan.note}
+                                                    </div>
+                                                )}
                                             </td>
                                             <td>{new Date(loan.dueDate).toLocaleDateString('vi-VN')}</td>
                                             <td>
@@ -331,16 +372,33 @@ export default function LoanAndStatsManager({ documents }) {
                                                         <CheckCircle2 size={12} /> Đã trả
                                                     </span>
                                                 )}
+                                                {loan.status === 'REJECTED' && (
+                                                    <span className="badge bg-danger text-white d-inline-flex align-items-center gap-1">
+                                                        <XCircle size={12} /> Đã từ chối
+                                                    </span>
+                                                )}
                                             </td>
                                             <td className="text-end text-nowrap">
                                                 {loan.status === 'PENDING' && (
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-sm btn-primary fw-semibold d-inline-flex align-items-center gap-1"
-                                                        onClick={() => handleApproveLoan(loan.id)}
-                                                    >
-                                                        <Check size={13} /> Duyệt cho mượn
-                                                    </button>
+                                                    <div className="d-inline-flex gap-1">
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-sm btn-primary fw-semibold d-inline-flex align-items-center gap-1"
+                                                            onClick={() => handleApproveLoan(loan.id)}
+                                                        >
+                                                            <Check size={13} /> Duyệt
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-sm btn-outline-danger fw-semibold d-inline-flex align-items-center gap-1"
+                                                            onClick={() => {
+                                                                setRejectModalLoan(loan);
+                                                                setRejectReason('');
+                                                            }}
+                                                        >
+                                                            <XCircle size={13} /> Từ chối
+                                                        </button>
+                                                    </div>
                                                 )}
                                                 {(loan.status === 'BORROWED' || loan.status === 'OVERDUE' || loan.status === 'RETURN_REQUESTED') && (
                                                     <button
@@ -360,6 +418,80 @@ export default function LoanAndStatsManager({ documents }) {
                     </div>
                 </div>
             </div>
+
+            {/* MODAL NHẬP LÝ DO TỪ CHỐI PHIẾU MƯỢN */}
+            {rejectModalLoan && (
+                <div className="modal d-block" style={{ backgroundColor: 'rgba(15, 23, 42, 0.65)', zIndex: 1055 }}>
+                    <div className="modal-dialog modal-dialog-centered">
+                        <div className="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                            <div className="modal-header bg-danger text-white">
+                                <h6 className="modal-title fw-bold d-flex align-items-center gap-2">
+                                    <XCircle size={18} /> Từ chối Yêu cầu Mượn Tài liệu
+                                </h6>
+                                <button
+                                    type="button"
+                                    className="btn-close btn-close-white"
+                                    onClick={() => setRejectModalLoan(null)}
+                                />
+                            </div>
+                            <form onSubmit={handleConfirmReject}>
+                                <div className="modal-body p-4">
+                                    <div className="p-3 bg-light rounded-3 mb-3 border small">
+                                        <div><strong>Độc giả:</strong> {rejectModalLoan.user?.fullName} ({rejectModalLoan.user?.userCode})</div>
+                                        <div><strong>Tài liệu:</strong> {rejectModalLoan.document?.title}</div>
+                                    </div>
+
+                                    <div className="mb-2">
+                                        <label className="form-label small fw-bold">Chọn nhanh lý do phổ biến:</label>
+                                        <div className="d-flex flex-wrap gap-1 mb-2">
+                                            {QUICK_REJECT_REASONS.map((r, i) => (
+                                                <button
+                                                    key={i}
+                                                    type="button"
+                                                    className={`btn btn-sm ${rejectReason === r ? 'btn-danger' : 'btn-outline-secondary'}`}
+                                                    style={{ fontSize: '11px' }}
+                                                    onClick={() => setRejectReason(r)}
+                                                >
+                                                    {r}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="form-label small fw-bold">Lý do từ chối gửi tới độc giả (*)</label>
+                                        <textarea
+                                            rows="3"
+                                            className="form-control"
+                                            required
+                                            placeholder="Nhập cụ thể lý do từ chối để sinh viên nắm thông tin..."
+                                            value={rejectReason}
+                                            onChange={e => setRejectReason(e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="modal-footer bg-light">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-secondary btn-sm"
+                                        onClick={() => setRejectModalLoan(null)}
+                                    >
+                                        Hủy bỏ
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        className="btn btn-danger btn-sm fw-bold px-4"
+                                        disabled={rejecting || !rejectReason.trim()}
+                                    >
+                                        {rejecting ? 'Đang xử lý...' : 'Xác nhận Từ chối'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
